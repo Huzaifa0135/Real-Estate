@@ -1,38 +1,40 @@
 @import "tailwindcss";
 
 @theme {
-    --color-primary: #0A2540;
-    --color-secondary: #0070F3;
-    --color-background: #F8FAFC;
-    --color-foreground: #0F172A;
-    --color-card: #FFFFFF;
-    --color-border: #E2E8F0;
-    --color-muted: #F1F5F9;
-    --color-muted-foreground: #64748B;
+  /* Light Mode */
+  --color-background: #F8FAFC;
+  --color-foreground: #0F172A;      /* Dark text for light bg */
+  --color-surface: #FFFFFF;
+  --color-border: #E2E8F0;
+  
+  --color-teal: #0D9488;
+  --color-teal-hover: #0F766E;
+  
+  --color-muted: #475569;
 }
 
+/* Dark Mode Overrides */
 .dark {
-    --color-primary: #7CA9D6;
-    --color-secondary: #38BDF8;
-    --color-background: #0B1220;
-    --color-foreground: #E2E8F0;
-    --color-card: #111C2E;
-    --color-border: #1E293B;
-    --color-muted: #1E293B;
-    --color-muted-foreground: #94A3B8;
+  --color-background: #0B1220;      /* Deep Navy */
+  --color-foreground: #F8FAFC;      /* White text for dark bg */
+  --color-surface: #111C2E;         /* Lighter Navy for cards */
+  --color-border: #1E293B;
+  
+  --color-teal: #2DD4BF;            /* Brighter Teal */
+  --color-teal-hover: #5EEAD4;
+  
+  --color-muted: #94A3B8;
 }
 
-/* Base styles */
 body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    transition: background-color 0.3s, color 0.3s;
-    font-family: system-ui, -apple-system, sans-serif;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: system-ui, -apple-system, sans-serif;
+  transition: background-color 0.3s, color 0.3s;
 }
 
-/* Responsive: no horizontal scroll */
-html,
-body {
-    overflow-x: hidden;
-    max-width: 100vw;
-}
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+.dark ::-webkit-scrollbar-thumb { background: #334155; }
