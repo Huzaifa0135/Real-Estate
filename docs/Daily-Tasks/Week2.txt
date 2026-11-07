@@ -1,0 +1,87 @@
+================================================================================
+EASYPROPERTY — WEEKLY PROGRESS REPORT
+================================================================================
+
+Student Name: Huzaifa
+Roll No: 24-CIT-135
+Project Name: EasyProperty (Housing Project Transparency & Investor Intelligence Platform)
+Report Period: Monday, 2 November 2026 – Saturday, 7 November 2026
+Development Phase: Week 2 — Architecture & Database Design
+
+================================================================================
+1. DATE-WISE WORK SEQUENCE
+================================================================================
+
+--- MONDAY, 2 NOVEMBER 2026: Roles & Access Control ---
+1. Created and finalized `docs/security/access-control.md`.
+2. Defined User Roles: Visitor, Investor, Society Manager, Organization Staff, and Platform Admin.
+3. Created a Permissions Matrix defining what each role can and cannot do.
+4. Documented Multi-Tenancy Rules: Organization A cannot access Organization B's private data.
+
+--- TUESDAY, 3 NOVEMBER 2026: Database Entities & Architecture ---
+1. Updated `docs/architecture/overview.md` with Section 4: Database Entities & Relationships.
+2. Defined 8 core entities: User, Organization, OrganizationMembership, Project, Plot, Document, Enquiry, and AuditLog.
+3. Documented relationships between entities (One-to-Many, Many-to-Many).
+4. Created a Textual Entity Relationship Diagram (ERD).
+
+--- WEDNESDAY, 4 NOVEMBER 2026: Prisma Schema Finalization ---
+1. Finalized `prisma/schema.prisma` with all models and enums.
+2. Added new models: Organization, OrganizationMembership, Project, Plot, Document, Enquiry, AuditLog.
+3. Added Enums: OrganizationType, OrganizationRole, ProjectType, PublicationStatus, PlotStatus, DocumentReviewStatus, EnquiryStatus.
+4. Added `expiresAt` and `lastNotifiedAt` fields to the Project model for the 20-day expiry feature.
+5. Ran `npx prisma format` and `npx prisma validate` successfully.
+
+--- THURSDAY, 5 NOVEMBER 2026: Naming Conventions & API Standards ---
+1. Created `docs/engineering/naming-conventions.md`:
+   - Defined file/folder naming rules (PascalCase for components, kebab-case for folders).
+   - Defined TypeScript identifiers (camelCase for variables, PascalCase for types).
+   - Defined database naming (PascalCase for models, camelCase for fields).
+2. Created `docs/engineering/api-standards.md`:
+   - Defined resource-oriented endpoints.
+   - Listed HTTP status codes.
+   - Documented the RFC 9457 Problem Details error shape.
+   - Defined pagination rules.
+
+--- FRIDAY, 6 NOVEMBER 2026: Error Handling & ADRs (PENDING) ---
+1. (Pending) Create `docs/engineering/error-handling.md` with principles, error codes, and logging rules.
+2. (Pending) Create ADRs:
+   - `docs/architecture/decisions/002-use-prisma-orm.md`
+   - `docs/architecture/decisions/003-use-better-auth.md`
+
+--- SATURDAY, 7 NOVEMBER 2026: Specs Review & Git Push (PENDING) ---
+1. (Pending) Review specs 001-003 for contradictions and missing requirements.
+2. (Pending) Push all Week 2 changes to GitHub.
+
+================================================================================
+2. COMPLETED WORK STATUS (Week 2 — 70% DONE)
+================================================================================
+[x] Roles and Permissions Matrix finalized (access-control.md).
+[x] Database Entities and Relationships defined (architecture/overview.md).
+[x] Prisma Schema finalized with all models and enums.
+[x] Naming Conventions documented.
+[x] API Standards documented.
+[ ] Error Handling document (pending).
+[ ] ADRs 002 and 003 (pending).
+[ ] Specs 001-003 reviewed (pending).
+[ ] Final Week 2 Git push (pending).
+
+================================================================================
+3. NEXT STEPS (To Complete Week 2)
+================================================================================
+1. Create `docs/engineering/error-handling.md` with error codes and logging rules.
+2. Create ADR 002 (Use Prisma ORM) and ADR 003 (Use Better Auth).
+3. Review specs 001-003 to confirm no contradictions.
+4. Run `git add .`, `git commit`, and `git push`.
+
+================================================================================
+4. SUMMARY
+================================================================================
+During Week 2, significant progress was made on Architecture and Database Design.
+The Prisma schema was finalized with all required models, roles and permissions
+were documented, and naming conventions and API standards were written. However,
+a few documentation tasks (error handling, ADRs, and specs review) remain
+pending and need to be completed to fully close Week 2.
+
+================================================================================
+END OF REPORT
+================================================================================
