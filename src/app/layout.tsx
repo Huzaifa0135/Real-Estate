@@ -19,7 +19,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.className} min-h-screen flex flex-col bg-[#F8FAFC]`}>
+      <body className={`${inter.className} min-h-screen flex flex-col bg-background`}>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           <Header />
           <main className="flex-grow">

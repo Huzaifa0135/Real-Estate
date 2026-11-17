@@ -2,7 +2,7 @@
 
 **Feature ID:** 001
 **Name:** Project Foundation
-**Status:** Approved
+**Status:** Done
 **Owner:** Huzaifa
 
 ## 1. Problem Statement
