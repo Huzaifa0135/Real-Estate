@@ -43,6 +43,7 @@
 
 ## Week 3 — Application Foundation (Converge)
 - [x] Polish layouts, responsive checks.
-- [x] Complete UI primitives (DataTable, Dialog, Tabs).
+- [x] Complete UI primitives: Button, Input, Card, FormField, DataTable, Dialog, Tabs.
+- [x] Finalize design system (globals.css with all color tokens for light/dark).
 - [x] Write unit and e2e tests.
 - [x] Mark `specs/001` complete.
