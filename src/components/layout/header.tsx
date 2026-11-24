@@ -18,7 +18,6 @@ export function Header() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    // Background ko solid dark (#0B1220) kar diya hai taake scroll par text mix na ho
     <header className="bg-[#0B1220] text-white sticky top-0 z-50 shadow-md border-b border-gray-800">
       <div className="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
         
@@ -47,15 +46,26 @@ export function Header() {
           ))}
         </nav>
 
-        {/* Right Side (Login & Theme) */}
+        {/* Right Side (Login, Register & Theme) */}
         <div className="flex items-center gap-3 sm:gap-4">
+          {/* Login Button */}
           <Link
             href="/login"
+            className="hidden md:inline-flex items-center justify-center text-sm font-bold text-white hover:text-blue-400 transition-colors px-4 py-2 min-h-[44px]"
+          >
+            Login
+          </Link>
+          
+          {/* Register Button (Primary CTA) */}
+          <Link
+            href="/register"
             className="hidden md:inline-flex items-center justify-center text-sm font-bold bg-[#0070F3] text-white px-5 py-2.5 rounded-md hover:bg-blue-600 transition-colors min-h-[44px]"
           >
-            Login / Sign Up
+            Register
           </Link>
+          
           <ThemeToggle />
+          
           <button
             onClick={() => setIsOpen(!isOpen)}
             className="md:hidden p-2 text-white hover:text-blue-400 transition-colors"
@@ -66,7 +76,7 @@ export function Header() {
         </div>
       </div>
 
-      {/* Mobile Menu (Iska background bhi solid dark kar diya hai) */}
+      {/* Mobile Menu */}
       {isOpen && (
         <div className="md:hidden bg-[#0B1220] border-t border-gray-800">
           <div className="px-4 py-6 flex flex-col gap-4">
@@ -80,12 +90,22 @@ export function Header() {
                 {link.label}
               </Link>
             ))}
+            
+            <div className="h-px w-full bg-gray-800 my-2"></div>
+            
             <Link
               href="/login"
-              className="text-base font-bold text-[#0070F3] mt-2"
+              className="text-base font-bold text-white hover:text-blue-400 transition-colors"
               onClick={() => setIsOpen(false)}
             >
-              Login / Sign Up
+              Login
+            </Link>
+            <Link
+              href="/register"
+              className="text-base font-bold text-[#0070F3] hover:text-blue-400 transition-colors"
+              onClick={() => setIsOpen(false)}
+            >
+              Register
             </Link>
           </div>
         </div>

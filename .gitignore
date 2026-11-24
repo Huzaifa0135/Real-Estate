@@ -29,3 +29,31 @@ next-env.d.ts
 
 # Spec Kit / AI
 .cline/
+# Environment variables (CRITICAL - Never commit these)
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+/node_modules
+
+# Next.js build output
+/.next/
+/out/
+
+# Production build
+/build
+
+# Testing
+/coverage
+/playwright-report
+/test-results
+
+# Misc
+.DS_Store
+*.pem
+npm-debug.log*
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
