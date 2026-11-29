@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Search, MapPin, Building2, Shield, BadgeCheck, Cpu, Scale, ArrowRight, House, Building } from "lucide-react";
 
 const featuredProjects = [
@@ -9,6 +10,7 @@ const featuredProjects = [
     price: "PKR 45 Lac - 2.5 Cr",
     type: "Residential",
     status: "Verified",
+    image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
   },
   {
     id: "2",
@@ -17,6 +19,7 @@ const featuredProjects = [
     price: "PKR 35 Lac - 1.8 Cr",
     type: "Residential",
     status: "Verified",
+    image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
   },
   {
     id: "3",
@@ -25,6 +28,7 @@ const featuredProjects = [
     price: "PKR 28 Lac - 1.2 Cr",
     type: "Mixed",
     status: "Verified",
+    image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
   },
   {
     id: "4",
