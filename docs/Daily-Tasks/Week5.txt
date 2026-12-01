@@ -1,0 +1,150 @@
+# Week 5 Report: Organization Profiles (Module 005)
+
+**Date:** December 1, 2026  
+**Status:** ✅ COMPLETED
+
+---
+
+## Summary
+
+Successfully implemented all 10 tasks for Week 5 (Module 005: Organization Profiles). The implementation includes complete API routes, UI components, file upload utilities, verification workflow with state machine, and comprehensive tests.
+
+---
+
+## Completed Tasks
+
+### 1. ✅ Prisma Schema Updates
+- Added `VerificationStatus` enum (PENDING, APPROVED, REJECTED, EXPIRED)
+- Added `verificationStatus` and `verificationExpiresAt` fields to Organization model
+- Added `VerificationDocument` model for storing verification documents
+- Ran `prisma generate` successfully
+
+### 2. ✅ API Routes - Organization CRUD
+- `GET /api/organizations` - List with pagination, filters (type, verified, city, search)
+- `GET /api/organizations/[slug]` - Public profile with projects (ISR 1 hour)
+- `GET /api/organizations/[id]` - Private detail with members, settings, verification
+- `POST /api/organizations` - Create organization + auto-assign creator as MANAGER
+- `PATCH /api/organizations/[id]` - Update (Manager only, org-scoped)
+- `DELETE /api/organizations/[id]` - Soft delete (Manager only)
+- All routes: Zod validation, organization-scoped authorization, audit logging
+
+### 3. ✅ API Routes - Verification Workflow
+- `POST /api/organizations/[id]/verify` - Submit documents (Manager only)
+- `GET /api/organizations/[id]/verify` - Get verification status/history
+- `PATCH /api/organizations/[id]/verify` - Approve/Reject (Platform Admin only)
+- Email notifications stubbed (console.log)
+- State machine enforced server-side
+
+### 4. ✅ API Routes - Member Management
+- `GET /api/organizations/[id]/members` - List members with roles
+- `POST /api/organizations/[id]/members/invite` - Invite by email + role (Manager only)
+- `PATCH /api/organizations/[id]/members/[userId]` - Update role (Manager only, protects last manager)
+- `DELETE /api/organizations/[id]/members/[userId]` - Remove member (Manager only, protects last manager)
+- `POST /api/invitations/[token]/accept` - Accept invitation flow
+
+### 5. ✅ Public Profile Page
+- Route: `src/app/(public)/organizations/[slug]/page.tsx`
+- Sections: Hero (logo, name, type, verified badge), About, Projects grid, Contact
+- Verified badge with animated indicator
+- SEO: Meta tags, OG, JSON-LD Organization schema
+- ISR: `export const revalidate = 3600` (1 hour)
+- Responsive design with design system colors
+
+### 6. ✅ Organization Settings UI
+- Route: `src/app/(dashboard)/organizations/settings/page.tsx`
+- Tabs: Branding (logo upload), Contact, Preferences
+- Uses existing UI primitives (Button, Input, Card, FormField, Tabs, Alert)
+- Verification status banner with appropriate styling
+- Logo upload with preview and validation (10MB, JPEG/PNG/WebP)
+
+### 7. ✅ Verification Workflow UI
+- `VerificationSubmit` component: Drag-drop zone, file validation, document list
+- `VerificationReview` component: Platform Admin review queue, document viewer, approve/reject with notes
+- Status badges: Pending, Approved, Rejected, Expired
+- File type icons (PDF vs images)
+
+### 8. ✅ Member Management UI
+- `MemberManagement` component: Table with Name, Role, Joined, Actions
+- Invite Modal: Email, Role select (Manager/Staff)
+- Role change with protection for last manager
+- Remove member with confirmation and protection
+- Current user marked with "You" badge
+
+### 9. ✅ File Upload & Storage
+- `src/lib/upload/document-upload.ts`: Validation, unique filenames, local storage
+- Allowed types: PDF, JPEG, PNG, WebP (max 10MB)
+- Saves to `private/uploads/` (NOT public/)
+- Includes comment about future S3 migration
+
+### 10. ✅ Verification Service & Cron
+- `src/lib/services/verification.ts`: State machine (PENDING→APPROVED→EXPIRED, PENDING→REJECTED, REJECTED→PENDING, EXPIRED→PENDING)
+- Functions: submit, approve, reject, checkExpired, sendRenewalReminders
+- Cron endpoint: `src/app/api/cron/verify-expiry/route.ts` with Bearer token auth
+- Audit logging for all transitions
+
+### 11. ✅ Validation Tests
+- Unit tests for all Zod schemas (organization-validation.test.ts)
+- Unit tests for verification state machine (verification-state-machine.test.ts)
+- Unit tests for document upload utilities (document-upload.test.ts)
+- All 54 tests passing
+
+---
+
+## Quality Gates
+
+| Check | Status |
+|-------|--------|
+| `npm run lint` | ✅ Pass (0 warnings, 0 errors) |
+| `npx tsc --noEmit` | ✅ Pass (0 errors) |
+| `npm run test` | ✅ Pass (54/54 tests) |
+
+---
+
+## Files Created/Modified
+
+### New Files
+- `prisma/schema.prisma` (modified - added VerificationStatus, VerificationDocument)
+- `src/lib/validations/organization.ts`
+- `src/lib/auth-utils.ts`
+- `src/lib/upload/document-upload.ts`
+- `src/lib/services/verification.ts`
+- `src/app/api/organizations/route.ts`
+- `src/app/api/organizations/[slug]/route.ts`
+- `src/app/api/organizations/[id]/route.ts`
+- `src/app/api/organizations/[id]/verify/route.ts`
+- `src/app/api/organizations/[id]/members/route.ts`
+- `src/app/api/organizations/[id]/members/invite/route.ts`
+- `src/app/api/organizations/[id]/members/[userId]/route.ts`
+- `src/app/api/invitations/[token]/accept/route.ts`
+- `src/app/api/cron/verify-expiry/route.ts`
+- `src/app/(public)/organizations/[slug]/page.tsx`
+- `src/app/(dashboard)/organizations/settings/page.tsx`
+- `src/components/ui/alert.tsx`
+- `src/components/ui/badge.tsx`
+- `src/components/ui/card.tsx` (added CardTitle export)
+- `src/components/organizations/verification-submit.tsx`
+- `src/components/organizations/verification-review.tsx`
+- `src/components/organizations/member-management.tsx`
+- `tests/unit/organization-validation.test.ts`
+- `tests/unit/verification-state-machine.test.ts`
+- `tests/unit/document-upload.test.ts`
+
+---
+
+## Next Steps (Week 6: Project Management)
+
+1. **Prisma Models for Project** - Add Project model with all fields from schema
+2. **API Routes** - Create, list, update, submit-review endpoints
+3. **UI Components** - Project list, create/edit form with multi-step wizard
+4. **Approval Workflow** - Draft → Pending Approval → Approved → Active
+5. **Integration** - Link projects to organizations, add to public directory
+
+---
+
+## Notes
+
+- All implementations follow the constitution: spec-first, security (org-scoped auth), data integrity (Decimal for money), architecture (single Next.js app)
+- Design system compliance: Navy/Blue colors, both light/dark themes, WCAG AA contrast
+- No hardcoded hex values in components - all use CSS variables via Tailwind
+- Server-side authorization enforced on all private operations
+- Audit logging for all mutations

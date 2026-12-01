@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { Search, MapPin, Building2, Shield, BadgeCheck, Cpu, Scale, ArrowRight, House, Building } from "lucide-react";
 
 const featuredProjects = [

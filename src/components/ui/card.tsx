@@ -57,4 +57,15 @@ function CardFooter({ className, ...props }: CardFooterProps) {
 }
 CardFooter.displayName = "CardFooter";
 
-export { Card, CardHeader, CardContent, CardFooter };
+interface CardTitleProps extends React.HTMLAttributes<HTMLHeadingElement> {
+    className?: string;
+}
+
+function CardTitle({ className, ...props }: CardTitleProps) {
+    return (
+        <h3 className={cn("text-lg font-semibold leading-none tracking-tight", className)} {...props} />
+    );
+}
+CardTitle.displayName = "CardTitle";
+
+export { Card, CardHeader, CardTitle, CardContent, CardFooter };
