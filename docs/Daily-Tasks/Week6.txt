@@ -1,0 +1,184 @@
+# Week 6 Report: Project Management (Module 006) - Monday-Wednesday
+
+**Date:** December 3, 2026  
+**Status:** ✅ COMPLETED (Phase 1-3)
+
+---
+
+## Summary
+
+Successfully implemented the core Project Management API, Service, and UI components for Monday-Wednesday tasks (T-006-01, T-006-02, T-006-04, T-006-05, T-006-08). The implementation includes CRUD API routes, status workflow with approval, project list page, and create/edit forms.
+
+---
+
+## Completed Tasks
+
+### T-006-08: Project Service & Validation ✅
+**File:** `src/lib/services/projects.ts`
+
+- `generateSlug(name, existingSlugs)` - Generates unique slug from title with collision handling
+- `validateTransition(current, next)` - State machine for DRAFT → PENDING_REVIEW → PUBLISHED/REJECTED
+- `validatePriceRange(min, max)` - Ensures min ≤ max and both positive
+- `validateCoordinates(lat, lng)` - Pakistan bounds validation
+- `calculateExpiryDate()` - Returns 20 days from now
+- Zod schemas: `createProjectSchema`, `updateProjectSchema`, `projectQuerySchema`
+- Exports `PublicationStatus` enum from Prisma
+
+### T-006-01: Project CRUD API ✅
+**Files:** 
+- `src/app/api/projects/route.ts` (GET, POST)
+- `src/app/api/projects/[id]/route.ts` (GET, PATCH, DELETE)
+
+**GET /api/projects:**
+- Paginated list with filters (status, city, search)
+- Organization-scoped (only projects from user's organizations)
+- Returns project data with related counts (plots, documents, enquiries)
+- Sorting support
+
+**POST /api/projects:**
+- Zod validation with all required fields
+- Auto-generates unique slug from title
+- Sets `expiresAt` to 20 days from now
+- Manager-only authorization
+- Audit logging
+
+**GET /api/projects/[id]:**
+- Project detail with organization, plots, documents, counts
+- Organization-scoped access control
+
+**PATCH /api/projects/[id]:**
+- Updates project fields (excludes orgId, slug, createdById, expiresAt)
+- Auto-regenerates slug if title changes
+- Manager-only authorization
+- Audit logging
+
+**DELETE /api/projects/[id]:**
+- Soft delete (sets status to SOLD/ARCHIVED)
+- Manager-only authorization
+- Audit logging
+
+### T-006-02: Status Workflow & Approval ✅
+**Files:**
+- `src/app/api/projects/[id]/status/route.ts` (POST)
+- `src/app/api/projects/[id]/approve/route.ts` (POST)
+
+**POST /api/projects/[id]/status:**
+- Validates transition using service state machine
+- Returns 400 with allowed transitions for invalid requests
+- Manager-only authorization
+- Audit logging with from/to status
+
+**POST /api/projects/[id]/approve:**
+- Platform Admin only (uses `requirePlatformAdmin`)
+- Actions: APPROVE (sets PUBLISHED, approvedAt, approvedById) or REJECT (sets REJECTED)
+- Validates project is in PENDING_REVIEW
+- Audit logging
+
+### T-006-04: Project List UI ✅
+**File:** `src/app/(dashboard)/organizations/projects/page.tsx`
+
+- Table with columns: Title, Status, City, Price, Expiry, Plots, Actions
+- Status badges with design system colors (Draft, Pending Review, Published, Rejected, Expired, Sold)
+- Filters: Search, Status dropdown, City input
+- Pagination (previous/next, page indicator)
+- Row actions: Edit link, Status dropdown (valid transitions only), Archive button
+- "Create Project" button linking to new form
+- Loading, error, and empty states
+
+### T-006-05: Project Form (Create/Edit) ✅
+**Files:**
+- `src/app/(dashboard)/organizations/projects/new/page.tsx`
+- `src/app/(dashboard)/organizations/projects/[id]/edit/page.tsx`
+
+**Create Form:**
+- React Hook Form + Zod validation
+- Sections: Basic Info (Title, Description, Type, Info Source), Location (City, Area, Address), Pricing (Price From/To, Launch/Completion dates, Installment checkbox)
+- Submit creates project via API and redirects to list
+
+**Edit Form:**
+- Pre-populates from API GET
+- Same fields as create form
+- Status dropdown with valid transitions
+- Success/error message display
+- Save changes via PATCH API
+
+### New UI Components ✅
+- `src/components/ui/textarea.tsx` - Textarea primitive
+- `src/components/ui/select.tsx` - Select primitive (Radix UI)
+- `src/components/ui/table.tsx` - Table primitives
+- `src/components/ui/badge.tsx` - Already existed
+
+---
+
+## Quality Gates
+
+| Check | Status |
+|-------|--------|
+| `npm run lint` | ✅ Pass (0 warnings, 0 errors) |
+| `npx tsc --noEmit` | ✅ Pass (0 errors) |
+
+---
+
+## Files Created/Modified
+
+### New Files
+- `src/lib/services/projects.ts`
+- `src/app/api/projects/route.ts`
+- `src/app/api/projects/[id]/route.ts`
+- `src/app/api/projects/[id]/status/route.ts`
+- `src/app/api/projects/[id]/approve/route.ts`
+- `src/app/(dashboard)/organizations/projects/page.tsx`
+- `src/app/(dashboard)/organizations/projects/new/page.tsx`
+- `src/app/(dashboard)/organizations/projects/[id]/edit/page.tsx`
+- `src/components/ui/textarea.tsx`
+- `src/components/ui/select.tsx`
+- `src/components/ui/table.tsx`
+
+### Modified Files
+- `package.json` (added react-hook-form, @hookform/resolvers, zod - already present)
+- `src/lib/auth-utils.ts` (verified role field access)
+- `src/app/api/projects/[id]/route.ts` (fixed Document select fields)
+
+---
+
+## Pending Tasks (Thursday/Friday)
+
+1. **T-006-03: Bulk Operations API**
+   - `POST /api/projects/bulk/status` - Multi-status change
+   - `POST /api/projects/bulk/documents` - Assign documents
+   - `POST /api/projects/bulk/features` - Update features JSON
+   - Transaction support
+
+2. **T-006-06: Project Detail & Analytics**
+   - `ProjectDetail.tsx` with tabs (Overview, Plots, Documents, Analytics, Settings)
+   - Charts for plot status, enquiry trends, price trends
+
+3. **T-006-07: Public Project Page**
+   - `src/app/projects/[slug]/page.tsx` with ISR (30 min)
+   - SEO: JSON-LD RealEstateListing
+   - Hero, tabs, CTA for enquiry
+
+4. **T-006-09: Validation Tests**
+   - Unit tests for status transitions, slug generation
+   - Integration tests for CRUD API, approval workflow
+   - E2E tests for create → submit → approve → activate flow
+
+---
+
+## Next Steps (Week 7: Plot Inventory)
+
+1. **Prisma Models for Plot** - Add Plot model with fields (plotNumber, size, price, status)
+2. **API Routes** - CRUD under project (`/api/projects/[id]/plots/`)
+3. **UI Components** - Inventory table, add/edit forms, status management
+4. **Integration** - Link plots to projects, availability tracking
+
+---
+
+## Notes
+
+- All implementations follow the constitution: spec-first, security (org-scoped auth), data integrity (Decimal for money), architecture (single Next.js app)
+- Design system compliance: Navy/Blue colors, both light/dark themes, WCAG AA contrast
+- No hardcoded hex values in components - all use CSS variables via Tailwind
+- Server-side authorization enforced on all private operations (multi-tenancy)
+- Audit logging for all mutations
+- Status transitions enforced by explicit state machine (no invalid transitions possible)

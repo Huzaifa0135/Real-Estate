@@ -1,12 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { signIn } from "@/lib/auth-client";
+import { signIn, useSession } from "@/lib/auth-client";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { data: session } = useSession();
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (session?.user) {
+      const role = (session.user as { role?: string }).role;
+      if (role === "PLATFORM_ADMIN") {
+        router.push("/dashboard/admin");
+      } else if (role === "SOCIETY_MANAGER" || role === "ORG_STAFF") {
+        router.push("/dashboard/organizations/projects");
+      } else {
+        router.push("/dashboard");
+      }
+    }
+  }, [session, router]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -20,8 +34,6 @@ export default function LoginPage() {
 
     if (res.error) {
       setError(res.error.message || "Invalid credentials.");
-    } else {
-      router.push("/dashboard");
     }
   }
 

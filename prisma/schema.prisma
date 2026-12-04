@@ -67,14 +67,14 @@ enum EnquiryStatus {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
+  id            String   @id @default(cuid())
+  email         String   @unique
   name          String?
-  emailVerified Boolean   @default(false)
+  emailVerified Boolean  @default(false)
   image         String?
-  role          UserRole  @default(VISITOR)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  role          UserRole @default(VISITOR)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   memberships OrganizationMembership[]
   enquiries   Enquiry[]
@@ -133,26 +133,27 @@ model Verification {
 }
 
 model Organization {
-  id                String            @id @default(cuid())
-  name              String
-  slug              String            @unique
-  type              OrganizationType
-  description       String?
-  city              String
-  address           String?
-  contactEmail      String
-  contactPhone      String?
-  website           String?
-  logoUrl           String?
-  publicationStatus PublicationStatus @default(DRAFT)
-  verificationStatus VerificationStatus @default(PENDING)
+  id                    String             @id @default(cuid())
+  name                  String
+  slug                  String             @unique
+  type                  OrganizationType
+  description           String?
+  city                  String
+  address               String?
+  contactEmail          String
+  contactPhone          String?
+  website               String?
+  logoUrl               String?
+  publicationStatus     PublicationStatus  @default(DRAFT)
+  verificationStatus    VerificationStatus @default(PENDING)
   verificationExpiresAt DateTime?
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime          @updatedAt
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
 
-  memberships OrganizationMembership[]
-  projects    Project[]
+  memberships           OrganizationMembership[]
+  projects              Project[]
   verificationDocuments VerificationDocument[]
+  invitations           Invitation[]
 
   @@index([publicationStatus, city])
   @@map("organizations")
@@ -280,13 +281,13 @@ model AuditLog {
 }
 
 model VerificationDocument {
-  id           String   @id @default(cuid())
+  id             String   @id @default(cuid())
   organizationId String
-  name         String
-  fileUrl      String
-  fileType     String
-  fileSize     Int
-  createdAt    DateTime @default(now())
+  name           String
+  fileUrl        String
+  fileType       String
+  fileSize       Int
+  createdAt      DateTime @default(now())
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
@@ -295,18 +296,18 @@ model VerificationDocument {
 }
 
 model Invitation {
-  id             String   @id @default(cuid())
+  id             String           @id @default(cuid())
   email          String
   role           OrganizationRole
-  token          String   @unique
+  token          String           @unique
   organizationId String
   invitedById    String
   expiresAt      DateTime
   acceptedAt     DateTime?
-  createdAt      DateTime @default(now())
+  createdAt      DateTime         @default(now())
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  invitedBy    User       @relation(fields: [invitedById], references: [id], onDelete: Cascade)
+  invitedBy    User         @relation(fields: [invitedById], references: [id], onDelete: Cascade)
 
   @@index([email])
   @@index([token])
