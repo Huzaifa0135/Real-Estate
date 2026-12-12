@@ -1,0 +1,99 @@
+# Week 7 Report: Plot Inventory (Module 007) - Progress
+
+**Date:** December 9, 2026  
+**Status:** 🔄 IN PROGRESS (T-007-01 done, T-007-02 partial)
+
+---
+
+## Summary
+
+Started Week 7 (Module 007: Plot Inventory). Implemented Plot CRUD API routes and Plot Inventory UI page.
+
+## Completed Tasks
+
+### T-007-01: Plot CRUD API ✅
+**Files:**
+- `src/app/api/projects/[projectId]/plots/route.ts` (GET, POST)
+- `src/app/api/projects/[projectId]/plots/[plotId]/route.ts` (PATCH)
+
+**GET /api/projects/[projectId]/plots:**
+- Paginated list with optional status filter
+- Organization-scoped access control
+- Returns plots sorted by plotNumber
+
+**POST /api/projects/[projectId]/plots:**
+- Zod validation (plotNumber, size, price, status)
+- Manager/Staff authorization only
+- Checks plot number uniqueness per project
+- Audit logging
+
+**PATCH /api/projects/[projectId]/plots/[plotId]:**
+- Zod validation for partial updates
+- Manager/Staff authorization only
+- Verifies plot belongs to the specified project
+- Audit logging
+
+### T-007-05: Plot Inventory UI ✅
+**File:** `src/app/(dashboard)/organizations/projects/[id]/plots/page.tsx`
+
+- Server component fetching project and plots
+- Multi-tenancy enforced (checks organizationId membership)
+- Redirects to login if not authenticated
+- Redirects if project doesn't belong to user's organization
+- Table showing: Plot #, Size, Price, Status
+- Status badges with design system colors (Available, Reserved, Sold, Hold)
+- Add Plot form: Plot #, Size, Price, Status dropdown
+- Inline status dropdown per row
+
+---
+
+## Pending Tasks (Week 7 Remaining)
+
+1. **T-007-02 continued: Status Transitions & Reservations**
+   - `POST /api/plots/[id]/status` - Validate transition, audit
+   - `POST /api/plots/[id]/reserve` - Create reservation (48h default)
+   - `POST /api/plots/[id]/release` - Release reservation
+
+2. **T-007-03: Bulk Import API**
+   - Template download, preview, commit endpoints
+
+3. **T-007-04: Availability & Heatmap API**
+   - Counts by status, heatmap data
+
+4. **T-007-05 continued: Plot Table UI**
+   - Virtualized table for 10k+ rows
+   - Inline editing, filters sidebar
+
+5. **T-007-06: Heatmap Visualization**
+   - `PlotHeatmap.tsx` component
+
+6. **T-007-07: Bulk Import Wizard**
+   - 3-step import flow
+
+7. **T-007-08: Reservation Manager**
+   - Active reservations list, extend/release actions
+
+8. **T-007-09: Plot Service & Utilities**
+   - `src/lib/services/plots.ts` with size conversion, price calculation
+
+9. **T-011: Validation Tests**
+   - Unit, integration, E2E tests
+
+---
+
+## Next Steps
+
+1. Complete remaining T-007-02 status transition endpoints
+2. Implement bulk import and availability APIs
+3. Enhance UI with virtualized table and heatmap
+4. Add validation tests
+5. Run lint, typecheck, and build
+
+---
+
+## Notes
+
+- All implementations follow the constitution: spec-first, security (org-scoped auth), data integrity (Decimal for money)
+- Multi-tenancy enforced on all plot operations
+- Design system compliance: CSS variables only, no hardcoded hex
+- Plot model already existed in Prisma schema (plotNumber, size, price, status)
