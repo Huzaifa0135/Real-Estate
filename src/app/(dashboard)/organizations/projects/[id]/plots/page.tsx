@@ -1,14 +1,14 @@
-import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth-utils";
-import { redirect } from "next/navigation";
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
-import { Plus } from "lucide-react";
+import { Plus, CalendarClock } from "lucide-react";
 
 const STATUS_COLORS: Record<string, string> = {
   AVAILABLE: "bg-success/10 text-success",
@@ -17,64 +17,125 @@ const STATUS_COLORS: Record<string, string> = {
   HOLD: "bg-muted text-muted-foreground",
 };
 
-export default async function ProjectPlotsPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id: projectId } = await params;
+interface Plot {
+  id: string;
+  plotNumber: string;
+  size: string | null;
+  price: number | null; // API se number aayega
+  status: string;
+}
 
-  const user = await getCurrentUser();
-  if (!user) {
-    redirect("/login");
+export default function ProjectPlotsPage({ params }: { params: Promise<{ id: string }> }) {
+  const [plots, setPlots] = useState<Plot[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [projectId, setProjectId] = useState<string | null>(null);
+  const [selectedStatus, setSelectedStatus] = useState<string>("AVAILABLE");
+
+  // 1. Params ko await karke projectId nikaalein
+  useEffect(() => {
+    async function resolveParams() {
+      const resolved = await params;
+      setProjectId(resolved.id);
+    }
+    resolveParams();
+  }, [params]);
+
+  // 2. Plots fetch karein
+  useEffect(() => {
+    if (!projectId) return;
+    async function fetchPlots() {
+      try {
+        const res = await fetch(`/api/projects/${projectId}/plots`);
+        if (!res.ok) throw new Error("Failed to load plots");
+        const data = await res.json();
+        
+        // Handle Decimal conversion (agar API se string ya object aaye)
+        const formatted: Plot[] = data.map((p: Plot & { price: unknown }) => ({
+          ...p,
+          price: typeof p.price === "object" && p.price !== null && "toNumber" in (p.price as object)
+            ? (p.price as { toNumber: () => number }).toNumber()
+            : Number(p.price) || null,
+        }));
+        
+        setPlots(formatted);
+      } catch (err) {
+        setError("Could not load plots.");
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchPlots();
+  }, [projectId]);
+
+  // 3. Add Plot handler
+  async function handleAddPlot(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!projectId) return;
+    
+    const formData = new FormData(e.currentTarget);
+    const plotNumber = formData.get("plotNumber") as string;
+    const size = formData.get("size") as string;
+    const price = Number(formData.get("price"));
+    
+    const res = await fetch(`/api/projects/${projectId}/plots`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ plotNumber, size, price, status: selectedStatus }),
+    });
+
+    if (res.ok) {
+      const newPlot = await res.json();
+      setPlots([...plots, newPlot]);
+      alert("Plot added successfully!");
+      (e.target as HTMLFormElement).reset();
+      setSelectedStatus("AVAILABLE");
+    } else {
+      const err = await res.json();
+      alert(err.error || "Failed to add plot");
+    }
   }
 
-  const membership = await prisma.organizationMembership.findFirst({
-    where: {
-      userId: user.id,
-      role: { in: ["MANAGER", "STAFF"] },
-    },
-    include: {
-      organization: true,
-    },
-  });
+  // 4. Status Change handler
+  async function handleStatusChange(plotId: string, newStatus: string) {
+    if (!projectId) return;
+    const res = await fetch(`/api/projects/${projectId}/plots/${plotId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: newStatus }),
+    });
 
-  if (!membership) {
-    redirect("/login");
+    if (res.ok) {
+      setPlots(plots.map(p => p.id === plotId ? { ...p, status: newStatus } : p));
+      alert("Status updated!");
+    } else {
+      const err = await res.json();
+      alert(err.detail || "Failed to update status");
+    }
   }
-
-  const project = await prisma.project.findUnique({
-    where: { id: projectId },
-    select: { id: true, title: true, slug: true, organizationId: true },
-  });
-
-  if (!project || project.organizationId !== membership.organizationId) {
-    redirect("/dashboard/organizations/projects");
-  }
-
-  const plots = await prisma.plot.findMany({
-    where: { projectId },
-    orderBy: { plotNumber: "asc" },
-  });
 
   const formatPrice = (price: number | null) => {
     if (!price) return "—";
     return `PKR ${price.toLocaleString()}`;
   };
 
-  const priceFromNumber = (price: Prisma.Decimal | number | null): number | null => {
-    if (price === null || price === undefined) return null;
-    if (typeof price === "number") return price;
-    return price.toNumber();
-  };
+  if (loading) return <div className="p-8 text-center">Loading plots...</div>;
+  if (error) return <div className="p-8 text-center text-red-500">{error}</div>;
 
   return (
     <div className="max-w-6xl mx-auto py-8 px-4">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-3xl font-bold text-foreground">Plot Inventory</h1>
-          <p className="text-muted-foreground">{project.title}</p>
+          <p className="text-muted-foreground">Manage plots for this project</p>
         </div>
-        <Button>
-          <Plus className="h-4 w-4 mr-2" />
-          Add Plot
-        </Button>
+        {projectId && (
+          <Link href={`/dashboard/organizations/projects/${projectId}/reservations`}>
+            <Button variant="outline">
+              <CalendarClock className="h-4 w-4 mr-2" /> Reservation Manager
+            </Button>
+          </Link>
+        )}
       </div>
 
       <div className="grid gap-6 mb-8">
@@ -82,26 +143,13 @@ export default async function ProjectPlotsPage({ params }: { params: Promise<{ i
           <CardHeader>
             <CardTitle>Add New Plot</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <form action="" className="grid gap-4 sm:grid-cols-4 items-end">
-              <Input
-                name="plotNumber"
-                placeholder="Plot #"
-                className="w-full"
-              />
-              <Input
-                name="size"
-                placeholder="Size"
-                className="w-full"
-              />
-              <Input
-                type="number"
-                name="price"
-                placeholder="Price (PKR)"
-                className="w-full"
-              />
-              <Select defaultValue="AVAILABLE">
-                <SelectTrigger className="w-full">
+          <CardContent>
+            <form onSubmit={handleAddPlot} className="grid gap-4 sm:grid-cols-5 items-end">
+              <Input name="plotNumber" placeholder="Plot #" required />
+              <Input name="size" placeholder="Size (e.g. 5 Marla)" />
+              <Input type="number" name="price" placeholder="Price (PKR)" step="0.01" />
+              <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+                <SelectTrigger>
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -112,7 +160,7 @@ export default async function ProjectPlotsPage({ params }: { params: Promise<{ i
                 </SelectContent>
               </Select>
               <Button type="submit" className="w-full">
-                Add Plot
+                <Plus className="h-4 w-4 mr-2" /> Add
               </Button>
             </form>
           </CardContent>
@@ -121,7 +169,7 @@ export default async function ProjectPlotsPage({ params }: { params: Promise<{ i
 
       <Card>
         <CardHeader>
-          <CardTitle>Plots</CardTitle>
+          <CardTitle>Plots ({plots.length})</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
@@ -147,7 +195,7 @@ export default async function ProjectPlotsPage({ params }: { params: Promise<{ i
                     <TableRow key={plot.id}>
                       <TableCell className="font-medium">{plot.plotNumber}</TableCell>
                       <TableCell>{plot.size || "—"}</TableCell>
-                      <TableCell>{formatPrice(priceFromNumber(plot.price))}</TableCell>
+                      <TableCell>{formatPrice(plot.price)}</TableCell>
                       <TableCell>
                         <Badge className={STATUS_COLORS[plot.status] || "bg-muted text-muted-foreground"}>
                           {plot.status}
@@ -155,7 +203,10 @@ export default async function ProjectPlotsPage({ params }: { params: Promise<{ i
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="w-48">
-                          <Select defaultValue={plot.status}>
+                          <Select
+                            value={plot.status}
+                            onValueChange={(value) => handleStatusChange(plot.id, value)}
+                          >
                             <SelectTrigger>
                               <SelectValue placeholder={plot.status} />
                             </SelectTrigger>

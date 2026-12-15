@@ -1,51 +1,99 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { signIn, useSession } from "@/lib/auth-client";
+import { useState } from "react";
+import { useRouter } from "next/navigation"; // Next.js ka router
+import { signIn, authClient } from "@/lib/auth-client";
+import Link from "next/link";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { data: session } = useSession();
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (session?.user) {
-      const role = (session.user as { role?: string }).role;
-      if (role === "PLATFORM_ADMIN") {
-        router.push("/dashboard/admin");
-      } else if (role === "SOCIETY_MANAGER" || role === "ORG_STAFF") {
-        router.push("/dashboard/organizations/projects");
-      } else {
-        router.push("/dashboard");
-      }
-    }
-  }, [session, router]);
+  const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+    setLoading(true);
+
     const formData = new FormData(e.currentTarget);
-    
-    const res = await signIn.email({
-      email: formData.get("email") as string,
-      password: formData.get("password") as string,
-    });
+    const email = formData.get("email") as string;
+    const password = formData.get("password") as string;
+
+    const res = await signIn.email({ email, password });
 
     if (res.error) {
-      setError(res.error.message || "Invalid credentials.");
+      setError(res.error.message || "Invalid email or password.");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const sessionRes = await authClient.getSession();
+      const role = (sessionRes.data?.user as { role?: string })?.role;
+
+      if (role === "ADMIN") {
+        router.push("/dashboard/admin");
+      } else if (role === "MANAGER") {
+        router.push("/dashboard/organizations/projects");
+      } else {
+        router.push("/dashboard");
+      }
+    } catch (err) {
+      setError("Login successful, but failed to redirect. Please try again.");
+      setLoading(false);
     }
   }
 
   return (
-    <main className="max-w-md mx-auto p-6 mt-20">
-      <h1 className="text-2xl font-bold mb-4">Sign In</h1>
-      {error && <p className="text-red-500 mb-4">{error}</p>}
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <input name="email" type="email" placeholder="Email" required className="w-full border p-2 rounded" />
-        <input name="password" type="password" placeholder="Password" required className="w-full border p-2 rounded" />
-        <button type="submit" className="w-full bg-blue-600 text-white p-2 rounded">Sign In</button>
-      </form>
+    <main className="min-h-screen flex items-center justify-center bg-background px-4 py-12">
+      <div className="max-w-md w-full bg-card p-8 rounded-xl shadow-lg border border-border">
+        <h1 className="text-3xl font-bold mb-2 text-center text-foreground">Sign In</h1>
+        <p className="text-muted-foreground text-center mb-8">Welcome back to EasyProperty</p>
+
+        {error && (
+          <div className="bg-destructive/10 text-destructive p-3 rounded mb-4 text-sm border border-destructive/20">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
+            <label className="block text-sm font-semibold mb-2 text-foreground">Email</label>
+            <input
+              name="email"
+              type="email"
+              required
+              className="w-full border border-input rounded-lg px-4 py-3 bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              placeholder="you@example.com"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-semibold mb-2 text-foreground">Password</label>
+            <input
+              name="password"
+              type="password"
+              required
+              className="w-full border border-input rounded-lg px-4 py-3 bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              placeholder="••••••••"
+            />
+          </div>
+          
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3 px-4 rounded-lg font-bold text-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 mt-4 cursor-pointer"
+          >
+            {loading ? "Signing In..." : "Sign In"}
+          </button>
+        </form>
+
+        <p className="text-center text-sm text-muted-foreground mt-8">
+          Don&apos;t have an account?{" "}
+          <Link href="/register" className="text-primary font-semibold hover:underline">
+            Register
+          </Link>
+        </p>
+      </div>
     </main>
   );
 }

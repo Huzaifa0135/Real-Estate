@@ -54,9 +54,9 @@ export function VerificationReview({ organization, onReview }: Props) {
   
   const getFileIcon = (type: string) => {
     if (type === "application/pdf") return (
-      <FileText className="h-5 w-5 text-red-500" />
+      <FileText className="h-5 w-5 text-destructive" />
     );
-    return <FileText className="h-5 w-5 text-blue-500" />;
+    return <FileText className="h-5 w-5 text-primary" />;
   };
   
   const handleReview = async () => {

@@ -85,7 +85,7 @@ export default function AdminDashboardPage() {
         <p>Need to manage projects?</p>
         <Link
           href="/dashboard/organizations/projects"
-          className="text-blue-600 hover:underline font-medium"
+          className="text-primary hover:underline font-medium"
         >
           Go to Project Management
         </Link>

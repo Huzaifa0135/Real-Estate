@@ -12,6 +12,9 @@
     --color-teal: #0D9488;
     --color-teal-hover: #0F766E;
 
+    --color-success: #0D9488;
+    --color-warning: #D97706;
+
     --color-muted: #475569;
 }
 
@@ -28,6 +31,9 @@
     --color-teal: #2DD4BF;
     /* Brighter Teal */
     --color-teal-hover: #5EEAD4;
+
+    --color-success: #2DD4BF;
+    --color-warning: #FBBF24;
 
     --color-muted: #94A3B8;
 }

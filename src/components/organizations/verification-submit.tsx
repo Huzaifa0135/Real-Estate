@@ -115,13 +115,13 @@ export function VerificationSubmit({ organizationId }: { organizationId: string 
   
   const getFileIcon = (type: string) => {
     if (type === "application/pdf") return (
-      <svg className="h-8 w-8 text-red-500" fill="currentColor" viewBox="0 0 24 24">
+      <svg className="h-8 w-8 text-destructive" fill="currentColor" viewBox="0 0 24 24">
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm0 16H6V6h8v2a2 2 0 0 0 2 2v6h2v2H6v2h12v-2h2V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" />
         <path fill="#fff" d="M9 10h6v2H9zm0 3h6v2H9zm0 3h4v2H9z" />
       </svg>
     );
     return (
-      <svg className="h-8 w-8 text-blue-500" fill="currentColor" viewBox="0 0 24 24">
+      <svg className="h-8 w-8 text-primary" fill="currentColor" viewBox="0 0 24 24">
         <path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z" />
         <path d="M17 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z" />
         <path d="M12 17a5 5 0 0 1-5-5V8a1 1 0 0 1 2 0v4a3 3 0 0 0 3 3h.01" />
