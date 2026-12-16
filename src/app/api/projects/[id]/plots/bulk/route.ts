@@ -12,13 +12,17 @@ const bulkPlotSchema = z.object({
 
 const bulkImportSchema = z.array(bulkPlotSchema);
 
+function problem(title: string, status: number, code: string, detail: string) {
+  return NextResponse.json({ type: "about:blank", title, status, code, detail }, { status });
+}
+
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const user = await getCurrentUser();
-    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!user) return problem("Unauthorized", 401, "UNAUTHORIZED", "Authentication required");
 
     const { id: projectId } = await params;
 
@@ -27,7 +31,7 @@ export async function POST(
       where: { id: projectId },
       select: { organizationId: true },
     });
-    if (!project) return NextResponse.json({ error: "Project not found" }, { status: 404 });
+    if (!project) return problem("Not Found", 404, "NOT_FOUND", "Project not found");
 
     const membership = await prisma.organizationMembership.findUnique({
       where: {
@@ -35,7 +39,7 @@ export async function POST(
       },
     });
     if (!membership || (membership.role !== "MANAGER" && membership.role !== "STAFF")) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return problem("Forbidden", 403, "FORBIDDEN", "Only managers and staff can import plots");
     }
 
     // Request se data lein
@@ -43,7 +47,7 @@ export async function POST(
     const parsed = bulkImportSchema.safeParse(body);
 
     if (!parsed.success) {
-      return NextResponse.json({ error: "Invalid data format", details: parsed.error }, { status: 422 });
+      return problem("Validation failed", 422, "VALIDATION_ERROR", parsed.error.message);
     }
 
     // Bulk Insert
@@ -58,9 +62,23 @@ export async function POST(
       skipDuplicates: true, // Agar plot number pehle se hai to skip kar dega
     });
 
+    await prisma.auditLog.create({
+      data: {
+        actorId: user.id,
+        action: "BULK_IMPORT_PLOTS",
+        entity: "Project",
+        entityId: projectId,
+        payload: {
+          submitted: parsed.data.length,
+          imported: result.count,
+          skippedDuplicates: parsed.data.length - result.count,
+        },
+      },
+    });
+
     return NextResponse.json({ message: "Bulk import successful", count: result.count }, { status: 201 });
   } catch (error) {
     console.error("Bulk Import Error:", error);
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return problem("Internal server error", 500, "INTERNAL_ERROR", "Failed to import plots");
   }
 }

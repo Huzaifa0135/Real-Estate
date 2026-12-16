@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation"; // Next.js ka router
+import { useRouter } from "next/navigation";
 import { signIn, authClient } from "@/lib/auth-client";
 import Link from "next/link";
 
@@ -29,16 +29,22 @@ export default function LoginPage() {
 
     try {
       const sessionRes = await authClient.getSession();
-      const role = (sessionRes.data?.user as { role?: string })?.role;
+      const user = sessionRes.data?.user as { role?: string } | undefined;
+      const role = user?.role;
 
-      if (role === "ADMIN") {
+      // Debug log — browser console (F12) mein dekhein
+      console.log("Logged in user role:", role);
+
+      // Role values must match the UserRole enum in prisma/schema.prisma
+      if (role === "PLATFORM_ADMIN" || role === "ADMIN") {
         router.push("/dashboard/admin");
-      } else if (role === "MANAGER") {
-        router.push("/dashboard/organizations/projects");
+      } else if (role === "MANAGER" || role === "ORG_STAFF") {
+        router.push("/organizations/projects"); // ✅ Sahi URL (bina /dashboard ke)
       } else {
         router.push("/dashboard");
       }
     } catch (err) {
+      console.error("Session fetch error:", err);
       setError("Login successful, but failed to redirect. Please try again.");
       setLoading(false);
     }
@@ -77,7 +83,7 @@ export default function LoginPage() {
               placeholder="••••••••"
             />
           </div>
-          
+
           <button
             type="submit"
             disabled={loading}

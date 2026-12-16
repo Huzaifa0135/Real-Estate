@@ -7,7 +7,7 @@ const createPlotSchema = z.object({
   plotNumber: z.string().min(1, "Plot number is required").max(50),
   size: z.string().optional(),
   price: z.number().positive("Price must be positive").optional(),
-  status: z.enum(["AVAILABLE", "RESERVED", "SOLD", "HOLD"]).default("AVAILABLE"),
+  status: z.enum(["AVAILABLE", "RESERVED", "BOOKED", "SOLD", "HOLD", "UNDER_DISPUTE"]).default("AVAILABLE"),
 });
 
 async function checkProjectAccess(

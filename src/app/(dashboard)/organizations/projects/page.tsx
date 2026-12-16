@@ -147,7 +147,7 @@ export default function ProjectsPage() {
           <h1 className="text-3xl font-bold text-foreground">Projects</h1>
           <p className="text-muted-foreground">Manage your housing projects</p>
         </div>
-        <Link href="/dashboard/organizations/projects/new">
+        <Link href="/organizations/projects/new">
           <Button>
             <Plus className="h-4 w-4 mr-2" />
             Create Project
@@ -203,7 +203,7 @@ export default function ProjectsPage() {
             <div className="p-6 text-center text-destructive">{error}</div>
           ) : projects.length === 0 ? (
             <div className="p-6 text-center text-muted-foreground">
-              <p>No projects found. <Link href="/dashboard/organizations/projects/new" className="text-primary underline">Create your first project</Link></p>
+              <p>No projects found. <Link href="/organizations/projects/new" className="text-primary underline">Create your first project</Link></p>
             </div>
           ) : (
             <>

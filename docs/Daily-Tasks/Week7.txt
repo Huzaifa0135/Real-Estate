@@ -87,9 +87,9 @@ Completed Week 7 (Module 007: Plot Inventory): Plot CRUD API (including DELETE),
 ## Deferred to Week 18
 
 Advanced features are intentionally deferred to Week 18 (Testing & Security phase hardening / advanced polish):
-- **Heatmap visualization** (T-007-06) — `PlotHeatmap.tsx` component
-- **Bulk Import Wizard UI** (T-007-07) — 3-step import flow (API exists; wizard UI deferred)
 - **Virtualized table** (T-007-05 continued) — for 10k+ rows, plus filters sidebar
+
+> Audit note (Dec 15): Heatmap API + `PlotHeatmap.tsx` and the Bulk Import Wizard UI were implemented and security-audited (organization membership enforced on the heatmap endpoint; RFC 9457 Problem Details on all plot routes; state machine per spec FR-002: AVAILABLE → RESERVED → BOOKED → SOLD | UNDER_DISPUTE).
 
 ---
 

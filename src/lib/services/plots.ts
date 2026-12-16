@@ -12,13 +12,16 @@ export function calculatePlotPrice(sizeInMarla: number, pricePerMarla: number): 
   return sizeInMarla * pricePerMarla;
 }
 
-// Validate plot status transition (e.g., SOLD cannot go back to AVAILABLE directly)
+// Validate plot status transition (per Module 007 spec)
+// State machine: AVAILABLE → RESERVED → BOOKED → SOLD | UNDER_DISPUTE
 export function isValidPlotTransition(currentStatus: string, newStatus: string): boolean {
   const validTransitions: Record<string, string[]> = {
-    AVAILABLE: ["RESERVED", "SOLD", "HOLD"],
-    RESERVED: ["AVAILABLE", "SOLD"],
+    AVAILABLE: ["RESERVED", "HOLD"],
+    RESERVED: ["AVAILABLE", "BOOKED"],
+    BOOKED: ["SOLD", "UNDER_DISPUTE"],
     HOLD: ["AVAILABLE"],
-    SOLD: [], // Sold is final
+    SOLD: [],
+    UNDER_DISPUTE: [],
   };
   return validTransitions[currentStatus]?.includes(newStatus) || false;
 }

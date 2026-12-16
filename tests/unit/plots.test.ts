@@ -43,29 +43,49 @@ describe("Plot Service Utilities", () => {
     });
   });
 
-  describe("isValidPlotTransition", () => {
+  describe("isValidPlotTransition (per Module 007 spec)", () => {
+    // State machine from spec: AVAILABLE → RESERVED → BOOKED → SOLD | UNDER_DISPUTE
+
     it("should allow AVAILABLE -> RESERVED", () => {
       expect(isValidPlotTransition("AVAILABLE", "RESERVED")).toBe(true);
-    });
-
-    it("should allow AVAILABLE -> SOLD", () => {
-      expect(isValidPlotTransition("AVAILABLE", "SOLD")).toBe(true);
     });
 
     it("should allow AVAILABLE -> HOLD", () => {
       expect(isValidPlotTransition("AVAILABLE", "HOLD")).toBe(true);
     });
 
+    it("should allow RESERVED -> BOOKED", () => {
+      expect(isValidPlotTransition("RESERVED", "BOOKED")).toBe(true);
+    });
+
     it("should allow RESERVED -> AVAILABLE (release)", () => {
       expect(isValidPlotTransition("RESERVED", "AVAILABLE")).toBe(true);
     });
 
-    it("should allow RESERVED -> SOLD", () => {
-      expect(isValidPlotTransition("RESERVED", "SOLD")).toBe(true);
+    it("should allow BOOKED -> SOLD", () => {
+      expect(isValidPlotTransition("BOOKED", "SOLD")).toBe(true);
+    });
+
+    it("should allow BOOKED -> UNDER_DISPUTE", () => {
+      expect(isValidPlotTransition("BOOKED", "UNDER_DISPUTE")).toBe(true);
     });
 
     it("should allow HOLD -> AVAILABLE", () => {
       expect(isValidPlotTransition("HOLD", "AVAILABLE")).toBe(true);
+    });
+
+    // Invalid transitions (per spec)
+
+    it("should reject RESERVED -> SOLD (must go through BOOKED)", () => {
+      expect(isValidPlotTransition("RESERVED", "SOLD")).toBe(false);
+    });
+
+    it("should reject AVAILABLE -> SOLD (must go through RESERVED -> BOOKED)", () => {
+      expect(isValidPlotTransition("AVAILABLE", "SOLD")).toBe(false);
+    });
+
+    it("should reject UNDER_DISPUTE -> AVAILABLE (terminal per spec)", () => {
+      expect(isValidPlotTransition("UNDER_DISPUTE", "AVAILABLE")).toBe(false);
     });
 
     it("should reject SOLD -> AVAILABLE (sold is final)", () => {
@@ -80,8 +100,11 @@ describe("Plot Service Utilities", () => {
       expect(isValidPlotTransition("RESERVED", "HOLD")).toBe(false);
     });
 
-    it("should reject HOLD -> SOLD and HOLD -> RESERVED", () => {
+    it("should reject HOLD -> SOLD", () => {
       expect(isValidPlotTransition("HOLD", "SOLD")).toBe(false);
+    });
+
+    it("should reject HOLD -> RESERVED", () => {
       expect(isValidPlotTransition("HOLD", "RESERVED")).toBe(false);
     });
 

@@ -8,20 +8,23 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
-import { Plus, CalendarClock } from "lucide-react";
+import { Plus, CalendarClock, Upload } from "lucide-react";
+import { PlotHeatmap } from "@/components/plots/PlotHeatmap";
 
 const STATUS_COLORS: Record<string, string> = {
   AVAILABLE: "bg-success/10 text-success",
   RESERVED: "bg-warning/10 text-warning",
   SOLD: "bg-destructive/10 text-destructive",
   HOLD: "bg-muted text-muted-foreground",
+  BOOKED: "bg-primary/10 text-primary",
+  UNDER_DISPUTE: "bg-foreground/10 text-foreground",
 };
 
 interface Plot {
   id: string;
   plotNumber: string;
   size: string | null;
-  price: number | null; // API se number aayega
+  price: number | null;
   status: string;
 }
 
@@ -32,7 +35,7 @@ export default function ProjectPlotsPage({ params }: { params: Promise<{ id: str
   const [projectId, setProjectId] = useState<string | null>(null);
   const [selectedStatus, setSelectedStatus] = useState<string>("AVAILABLE");
 
-  // 1. Params ko await karke projectId nikaalein
+  // 1. Params resolve
   useEffect(() => {
     async function resolveParams() {
       const resolved = await params;
@@ -41,7 +44,7 @@ export default function ProjectPlotsPage({ params }: { params: Promise<{ id: str
     resolveParams();
   }, [params]);
 
-  // 2. Plots fetch karein
+  // 2. Fetch plots
   useEffect(() => {
     if (!projectId) return;
     async function fetchPlots() {
@@ -49,15 +52,15 @@ export default function ProjectPlotsPage({ params }: { params: Promise<{ id: str
         const res = await fetch(`/api/projects/${projectId}/plots`);
         if (!res.ok) throw new Error("Failed to load plots");
         const data = await res.json();
-        
-        // Handle Decimal conversion (agar API se string ya object aaye)
+
         const formatted: Plot[] = data.map((p: Plot & { price: unknown }) => ({
           ...p,
-          price: typeof p.price === "object" && p.price !== null && "toNumber" in (p.price as object)
-            ? (p.price as { toNumber: () => number }).toNumber()
-            : Number(p.price) || null,
+          price:
+            typeof p.price === "object" && p.price !== null && "toNumber" in (p.price as object)
+              ? (p.price as { toNumber: () => number }).toNumber()
+              : Number(p.price) || null,
         }));
-        
+
         setPlots(formatted);
       } catch (err) {
         setError("Could not load plots.");
@@ -68,16 +71,16 @@ export default function ProjectPlotsPage({ params }: { params: Promise<{ id: str
     fetchPlots();
   }, [projectId]);
 
-  // 3. Add Plot handler
+  // 3. Add Plot
   async function handleAddPlot(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!projectId) return;
-    
+
     const formData = new FormData(e.currentTarget);
     const plotNumber = formData.get("plotNumber") as string;
     const size = formData.get("size") as string;
     const price = Number(formData.get("price"));
-    
+
     const res = await fetch(`/api/projects/${projectId}/plots`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -92,11 +95,11 @@ export default function ProjectPlotsPage({ params }: { params: Promise<{ id: str
       setSelectedStatus("AVAILABLE");
     } else {
       const err = await res.json();
-      alert(err.error || "Failed to add plot");
+      alert(err.detail || err.error || "Failed to add plot");
     }
   }
 
-  // 4. Status Change handler
+  // 4. Status Change
   async function handleStatusChange(plotId: string, newStatus: string) {
     if (!projectId) return;
     const res = await fetch(`/api/projects/${projectId}/plots/${plotId}`, {
@@ -106,11 +109,41 @@ export default function ProjectPlotsPage({ params }: { params: Promise<{ id: str
     });
 
     if (res.ok) {
-      setPlots(plots.map(p => p.id === plotId ? { ...p, status: newStatus } : p));
+      setPlots(plots.map((p) => (p.id === plotId ? { ...p, status: newStatus } : p)));
       alert("Status updated!");
     } else {
       const err = await res.json();
       alert(err.detail || "Failed to update status");
+    }
+  }
+
+  // 5. Reserve Plot
+  async function handleReserve(plotId: string) {
+    if (!projectId) return;
+    const res = await fetch(`/api/projects/${projectId}/plots/${plotId}/reserve`, {
+      method: "POST",
+    });
+    if (res.ok) {
+      setPlots(plots.map((p) => (p.id === plotId ? { ...p, status: "RESERVED" } : p)));
+      alert("Plot reserved for 48 hours!");
+    } else {
+      const err = await res.json();
+      alert(err.detail || err.error || "Failed to reserve");
+    }
+  }
+
+  // 6. Release Plot
+  async function handleRelease(plotId: string) {
+    if (!projectId) return;
+    const res = await fetch(`/api/projects/${projectId}/plots/${plotId}/release`, {
+      method: "POST",
+    });
+    if (res.ok) {
+      setPlots(plots.map((p) => (p.id === plotId ? { ...p, status: "AVAILABLE" } : p)));
+      alert("Plot released!");
+    } else {
+      const err = await res.json();
+      alert(err.detail || err.error || "Failed to release");
     }
   }
 
@@ -120,7 +153,7 @@ export default function ProjectPlotsPage({ params }: { params: Promise<{ id: str
   };
 
   if (loading) return <div className="p-8 text-center">Loading plots...</div>;
-  if (error) return <div className="p-8 text-center text-red-500">{error}</div>;
+  if (error) return <div className="p-8 text-center text-destructive">{error}</div>;
 
   return (
     <div className="max-w-6xl mx-auto py-8 px-4">
@@ -130,11 +163,18 @@ export default function ProjectPlotsPage({ params }: { params: Promise<{ id: str
           <p className="text-muted-foreground">Manage plots for this project</p>
         </div>
         {projectId && (
-          <Link href={`/dashboard/organizations/projects/${projectId}/reservations`}>
-            <Button variant="outline">
-              <CalendarClock className="h-4 w-4 mr-2" /> Reservation Manager
-            </Button>
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link href={`/dashboard/organizations/projects/${projectId}/plots/bulk-import`}>
+              <Button variant="outline">
+                <Upload className="h-4 w-4 mr-2" /> Bulk Import
+              </Button>
+            </Link>
+            <Link href={`/dashboard/organizations/projects/${projectId}/reservations`}>
+              <Button variant="outline">
+                <CalendarClock className="h-4 w-4 mr-2" /> Reservation Manager
+              </Button>
+            </Link>
+          </div>
         )}
       </div>
 
@@ -155,8 +195,10 @@ export default function ProjectPlotsPage({ params }: { params: Promise<{ id: str
                 <SelectContent>
                   <SelectItem value="AVAILABLE">Available</SelectItem>
                   <SelectItem value="RESERVED">Reserved</SelectItem>
+                  <SelectItem value="BOOKED">Booked</SelectItem>
                   <SelectItem value="SOLD">Sold</SelectItem>
                   <SelectItem value="HOLD">Hold</SelectItem>
+                  <SelectItem value="UNDER_DISPUTE">Under Dispute</SelectItem>
                 </SelectContent>
               </Select>
               <Button type="submit" className="w-full">
@@ -167,7 +209,7 @@ export default function ProjectPlotsPage({ params }: { params: Promise<{ id: str
         </Card>
       </div>
 
-      <Card>
+      <Card className="mb-8">
         <CardHeader>
           <CardTitle>Plots ({plots.length})</CardTitle>
         </CardHeader>
@@ -202,21 +244,35 @@ export default function ProjectPlotsPage({ params }: { params: Promise<{ id: str
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        <div className="w-48">
-                          <Select
-                            value={plot.status}
-                            onValueChange={(value) => handleStatusChange(plot.id, value)}
-                          >
-                            <SelectTrigger>
-                              <SelectValue placeholder={plot.status} />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="AVAILABLE">Available</SelectItem>
-                              <SelectItem value="RESERVED">Reserved</SelectItem>
-                              <SelectItem value="SOLD">Sold</SelectItem>
-                              <SelectItem value="HOLD">Hold</SelectItem>
-                            </SelectContent>
-                          </Select>
+                        <div className="flex items-center justify-end gap-2">
+                          {plot.status === "AVAILABLE" && (
+                            <Button size="sm" onClick={() => handleReserve(plot.id)}>
+                              Reserve
+                            </Button>
+                          )}
+                          {plot.status === "RESERVED" && (
+                            <Button size="sm" variant="outline" onClick={() => handleRelease(plot.id)}>
+                              Release
+                            </Button>
+                          )}
+                          <div className="w-32">
+                            <Select
+                              value={plot.status}
+                              onValueChange={(value) => handleStatusChange(plot.id, value)}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder={plot.status} />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="AVAILABLE">Available</SelectItem>
+                                <SelectItem value="RESERVED">Reserved</SelectItem>
+                                <SelectItem value="BOOKED">Booked</SelectItem>
+                                <SelectItem value="SOLD">Sold</SelectItem>
+                                <SelectItem value="HOLD">Hold</SelectItem>
+                                <SelectItem value="UNDER_DISPUTE">Under Dispute</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -227,6 +283,13 @@ export default function ProjectPlotsPage({ params }: { params: Promise<{ id: str
           </div>
         </CardContent>
       </Card>
+
+      {/* Heatmap Section */}
+      {projectId && (
+        <div className="mb-8">
+          <PlotHeatmap projectId={projectId} />
+        </div>
+      )}
     </div>
   );
 }

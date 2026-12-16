@@ -8,7 +8,7 @@ const updatePlotSchema = z.object({
   plotNumber: z.string().min(1).max(50).optional(),
   size: z.string().optional(),
   price: z.number().positive("Price must be positive").optional(),
-  status: z.enum(["AVAILABLE", "RESERVED", "SOLD", "HOLD"]).optional(),
+  status: z.enum(["AVAILABLE", "RESERVED", "BOOKED", "SOLD", "HOLD", "UNDER_DISPUTE"]).optional(),
 });
 
 async function checkProjectAccess(
@@ -36,6 +36,57 @@ async function checkProjectAccess(
   }
 
   return { project, membership };
+}
+
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string; plotId: string }> }
+) {
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json(
+        { type: "about:blank", title: "Unauthorized", status: 401, code: "UNAUTHORIZED", detail: "Authentication required" },
+        { status: 401 }
+      );
+    }
+
+    const { id, plotId } = await params;
+
+    const access = await checkProjectAccess(user.id, id);
+    if (!access) {
+      return NextResponse.json(
+        { type: "about:blank", title: "Forbidden", status: 403, code: "FORBIDDEN", detail: "Access denied" },
+        { status: 403 }
+      );
+    }
+
+    const plot = await prisma.plot.findUnique({
+      where: { id: plotId },
+    });
+
+    if (!plot) {
+      return NextResponse.json(
+        { type: "about:blank", title: "Not Found", status: 404, code: "NOT_FOUND", detail: "Plot not found" },
+        { status: 404 }
+      );
+    }
+
+    if (plot.projectId !== id) {
+      return NextResponse.json(
+        { type: "about:blank", title: "Forbidden", status: 403, code: "FORBIDDEN", detail: "Plot does not belong to this project" },
+        { status: 403 }
+      );
+    }
+
+    return NextResponse.json(plot);
+  } catch (error) {
+    console.error("GET /api/projects/[id]/plots/[plotId] error:", error);
+    return NextResponse.json(
+      { type: "about:blank", title: "Internal server error", status: 500, code: "INTERNAL_ERROR", detail: "Failed to fetch plot" },
+      { status: 500 }
+    );
+  }
 }
 
 export async function PATCH(

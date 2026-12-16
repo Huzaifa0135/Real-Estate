@@ -14,7 +14,7 @@ enum OrganizationType {
 enum UserRole {
   VISITOR
   INVESTOR
-  SOCIETY_MANAGER
+  MANAGER
   ORG_STAFF
   PLATFORM_ADMIN
 }
@@ -42,8 +42,10 @@ enum PublicationStatus {
 enum PlotStatus {
   AVAILABLE
   RESERVED
+  BOOKED
   SOLD
   HOLD
+  UNDER_DISPUTE
 }
 
 enum DocumentReviewStatus {
