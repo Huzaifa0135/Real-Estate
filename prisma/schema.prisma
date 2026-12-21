@@ -48,13 +48,6 @@ enum PlotStatus {
   UNDER_DISPUTE
 }
 
-enum DocumentReviewStatus {
-  SUBMITTED
-  UNDER_REVIEW
-  REVIEWED
-  REJECTED
-}
-
 enum VerificationStatus {
   PENDING
   APPROVED
@@ -66,6 +59,27 @@ enum EnquiryStatus {
   OPEN
   RESPONDED
   CLOSED
+}
+
+// ==========================================
+// Module 008 — Document Register Enums
+// ==========================================
+
+enum DocumentType {
+  NOC
+  LAYOUT_PLAN
+  APPROVAL_LETTER
+  COMPLETION_CERT
+  OTHER
+}
+
+enum DocumentStatus {
+  DRAFT
+  SUBMITTED
+  IN_REVIEW
+  VERIFIED
+  REJECTED
+  EXPIRED
 }
 
 model User {
@@ -84,6 +98,12 @@ model User {
   sessions    Session[]
   accounts    Account[]
   invitations Invitation[]
+
+  // Module 008 — documents created by this user
+  documents              Document[]                @relation("DocumentCreator")
+  documentVersions       DocumentVersion[]
+  documentVerificationLogs DocumentVerificationLog[]
+  documentAccessLogs     DocumentAccessLog[]
 
   @@map("users")
 }
@@ -223,29 +243,127 @@ model Plot {
   createdAt  DateTime   @default(now())
   updatedAt  DateTime   @updatedAt
 
-  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  documents Document[]
 
   @@unique([projectId, plotNumber])
   @@index([projectId, status])
   @@map("plots")
 }
 
+// ==========================================
+// Module 008 — Document Register
+// ==========================================
+
 model Document {
-  id           String               @id @default(cuid())
-  projectId    String
-  name         String
-  fileUrl      String
-  source       String
-  reviewStatus DocumentReviewStatus @default(SUBMITTED)
-  submittedAt  DateTime             @default(now())
-  reviewedAt   DateTime?
-  notes        String?
+  id              String         @id @default(cuid())
+  projectId       String
+  plotId          String?
+  type            DocumentType
+  title           String
+  description     String?
+  status          DocumentStatus @default(DRAFT)
 
-  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  // Expiry
+  expiryDate       DateTime?
+  expiryNotifiedAt DateTime?
 
-  @@index([projectId, reviewStatus])
+  // Verification
+  verifiedAt      DateTime?
+  verifiedBy      String?
+  rejectionReason String?
+
+  // Versioning
+  currentVersionId String?          @unique
+  currentVersion   DocumentVersion? @relation("CurrentVersion", fields: [currentVersionId], references: [id])
+
+  // Renewal
+  replacesDocumentId String?    @unique
+  replacesDocument   Document?  @relation("Renewal", fields: [replacesDocumentId], references: [id])
+  replacedByDocument Document?  @relation("Renewal")
+
+  // Soft delete
+  deletedAt  DateTime?
+  legalHold  Boolean   @default(false)
+
+  // Audit
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  project          Project                   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  plot             Plot?                     @relation(fields: [plotId], references: [id], onDelete: SetNull)
+  createdBy        User                      @relation("DocumentCreator", fields: [createdById], references: [id])
+  versions         DocumentVersion[]         @relation("DocumentVersions")
+  verificationLogs DocumentVerificationLog[]
+  accessLogs       DocumentAccessLog[]
+
+  @@index([projectId, status])
+  @@index([projectId, type])
+  @@index([expiryDate])
+  @@index([status, expiryDate])
   @@map("documents")
 }
+
+model DocumentVersion {
+  id           String   @id @default(cuid())
+  documentId   String
+  version      Int
+  fileName     String
+  fileSize     Int
+  mimeType     String
+  storageKey   String
+  verifiedKey  String?
+  checksum     String?
+  metadata     Json?
+  thumbnailKey String?
+  uploadedById String
+  createdAt    DateTime @default(now())
+
+  document    Document  @relation("DocumentVersions", fields: [documentId], references: [id], onDelete: Cascade)
+  uploadedBy  User      @relation(fields: [uploadedById], references: [id])
+  currentFor  Document? @relation("CurrentVersion")
+
+  @@unique([documentId, version])
+  @@index([documentId])
+  @@map("document_versions")
+}
+
+model DocumentVerificationLog {
+  id         String   @id @default(cuid())
+  documentId String
+  action     String
+  actorId    String
+  notes      String?
+  createdAt  DateTime @default(now())
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  actor    User     @relation(fields: [actorId], references: [id])
+
+  @@index([documentId, createdAt])
+  @@map("document_verification_logs")
+}
+
+model DocumentAccessLog {
+  id         String   @id @default(cuid())
+  documentId String
+  userId     String?
+  ipAddress  String?
+  userAgent  String?
+  channel    String
+  action     String
+  createdAt  DateTime @default(now())
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  user     User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([documentId, createdAt])
+  @@map("document_access_logs")
+}
+
+// ==========================================
+// Baaki Models (No change)
+// ==========================================
 
 model Enquiry {
   id          String        @id @default(cuid())

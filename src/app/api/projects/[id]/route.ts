@@ -64,8 +64,8 @@ export async function GET(
           orderBy: { plotNumber: "asc" },
         },
         documents: {
-          select: { id: true, name: true, source: true, reviewStatus: true, fileUrl: true, submittedAt: true },
-          orderBy: { submittedAt: "desc" },
+          select: { id: true, createdAt: true },
+          orderBy: { createdAt: "desc" },
         },
         _count: {
           select: { plots: true, documents: true, enquiries: true },
