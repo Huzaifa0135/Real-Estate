@@ -164,12 +164,12 @@ export default function ProjectPlotsPage({ params }: { params: Promise<{ id: str
         </div>
         {projectId && (
           <div className="flex items-center gap-2">
-            <Link href={`/dashboard/organizations/projects/${projectId}/plots/bulk-import`}>
+            <Link href={`/organizations/projects/${projectId}/plots/bulk-import`}>
               <Button variant="outline">
                 <Upload className="h-4 w-4 mr-2" /> Bulk Import
               </Button>
             </Link>
-            <Link href={`/dashboard/organizations/projects/${projectId}/reservations`}>
+            <Link href={`/organizations/projects/${projectId}/reservations`}>
               <Button variant="outline">
                 <CalendarClock className="h-4 w-4 mr-2" /> Reservation Manager
               </Button>

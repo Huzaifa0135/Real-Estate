@@ -217,7 +217,7 @@ export default function EditProjectPage() {
   return (
     <div className="max-w-3xl mx-auto py-8 px-4">
       <div className="mb-6">
-        <Link href="/dashboard/organizations/projects" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
+        <Link href="/organizations/projects" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
           <ArrowLeft className="h-4 w-4" />
           Back to Projects
         </Link>
@@ -394,7 +394,7 @@ export default function EditProjectPage() {
         </Card>
 
         <div className="flex justify-end gap-4">
-          <Link href="/dashboard/organizations/projects">
+          <Link href="/organizations/projects">
             <Button type="button" variant="outline">Cancel</Button>
           </Link>
           <Button type="submit" disabled={isSubmitting}>

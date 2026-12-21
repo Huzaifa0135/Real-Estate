@@ -1,9 +1,21 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Shield, Users, Building2, Activity } from "lucide-react";
+import { getCurrentUser } from "@/lib/auth-utils";
 
-export default function AdminDashboardPage() {
+export default async function AdminDashboardPage() {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    redirect("/login?next=/admin");
+  }
+
+  if (user.role !== "PLATFORM_ADMIN") {
+    redirect("/dashboard");
+  }
+
   return (
     <div className="max-w-7xl mx-auto py-8 px-4">
       <div className="mb-8">
@@ -84,7 +96,7 @@ export default function AdminDashboardPage() {
       <div className="mt-8 flex items-center gap-4 text-muted-foreground">
         <p>Need to manage projects?</p>
         <Link
-          href="/dashboard/organizations/projects"
+          href="/organizations/projects"
           className="text-primary hover:underline font-medium"
         >
           Go to Project Management

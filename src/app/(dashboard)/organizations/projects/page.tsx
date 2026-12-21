@@ -235,7 +235,7 @@ export default function ProjectsPage() {
                         <TableCell>{project._count.plots}</TableCell>
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-2">
-                            <Link href={`/dashboard/organizations/projects/${project.id}/edit`}>
+                            <Link href={`/organizations/projects/${project.id}/edit`}>
                               <Button variant="ghost" size="icon" disabled={isSubmitting === project.id}>
                                 Edit
                               </Button>

@@ -66,8 +66,12 @@ export default function NewProjectPage() {
         ...data,
         priceFrom: data.priceFrom || undefined,
         priceTo: data.priceTo || undefined,
-        launchDate: data.launchDate || undefined,
-        completionDate: data.completionDate || undefined,
+        launchDate: data.launchDate
+          ? new Date(data.launchDate).toISOString()
+          : undefined,
+        completionDate: data.completionDate
+          ? new Date(data.completionDate).toISOString()
+          : undefined,
       };
 
       const res = await fetch("/api/projects", {
@@ -82,7 +86,7 @@ export default function NewProjectPage() {
         throw new Error(result.detail || "Failed to create project");
       }
 
-      router.push("/dashboard/organizations/projects");
+      router.push("/organizations/projects");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create project");
@@ -94,7 +98,7 @@ export default function NewProjectPage() {
   return (
     <div className="max-w-3xl mx-auto py-8 px-4">
       <div className="mb-6">
-        <Link href="/dashboard/organizations/projects" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
+        <Link href="/organizations/projects" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
           <ArrowLeft className="h-4 w-4" />
           Back to Projects
         </Link>
@@ -236,7 +240,7 @@ export default function NewProjectPage() {
         </Card>
 
         <div className="flex justify-end gap-4">
-          <Link href="/dashboard/organizations/projects">
+          <Link href="/organizations/projects">
             <Button type="button" variant="outline">Cancel</Button>
           </Link>
           <Button type="submit" disabled={isLoading}>

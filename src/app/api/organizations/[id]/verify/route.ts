@@ -23,14 +23,11 @@ async function checkOrgAccess(userId: string, organizationId: string) {
 }
 
 async function isPlatformAdmin(userId: string) {
-  // For MVP, we'll check if user has a specific admin flag
-  // In production, you'd have a role field on User or a separate admin table
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { email: true },
+    select: { role: true },
   });
-  // For testing, allow specific email to be admin
-  return user?.email === "admin@easyproperty.com";
+  return user?.role === "PLATFORM_ADMIN";
 }
 
 export async function GET(

@@ -79,7 +79,7 @@ export default function ReservationManagerPage({ params }: { params: Promise<{ i
   return (
     <div className="max-w-6xl mx-auto py-8 px-4">
       <Link
-        href={`/dashboard/organizations/projects/${projectId ?? ""}/plots`}
+        href={`/organizations/projects/${projectId ?? ""}/plots`}
         className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4"
       >
         <ArrowLeft className="h-4 w-4" /> Back to Plot Inventory

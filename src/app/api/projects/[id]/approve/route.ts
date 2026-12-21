@@ -8,12 +8,6 @@ export async function POST(
 ) {
   try {
     const user = await requirePlatformAdmin();
-    if (!user) {
-      return NextResponse.json(
-        { type: "about:blank", title: "Unauthorized", status: 401, code: "UNAUTHORIZED", detail: "Authentication required" },
-        { status: 401 }
-      );
-    }
 
     const { id } = await params;
     const body = await request.json();
@@ -21,7 +15,13 @@ export async function POST(
 
     if (!action || !["APPROVE", "REJECT"].includes(action)) {
       return NextResponse.json(
-        { type: "about:blank", title: "Bad Request", status: 400, code: "INVALID_ACTION", detail: "Action must be APPROVE or REJECT" },
+        {
+          type: "about:blank",
+          title: "Bad Request",
+          status: 400,
+          code: "INVALID_ACTION",
+          detail: "Action must be APPROVE or REJECT",
+        },
         { status: 400 }
       );
     }
@@ -33,14 +33,26 @@ export async function POST(
 
     if (!project) {
       return NextResponse.json(
-        { type: "about:blank", title: "Not Found", status: 404, code: "NOT_FOUND", detail: "Project not found" },
+        {
+          type: "about:blank",
+          title: "Not Found",
+          status: 404,
+          code: "NOT_FOUND",
+          detail: "Project not found",
+        },
         { status: 404 }
       );
     }
 
     if (project.status !== "PENDING_REVIEW") {
       return NextResponse.json(
-        { type: "about:blank", title: "Bad Request", status: 400, code: "INVALID_STATE", detail: "Only projects in PENDING_REVIEW can be approved or rejected" },
+        {
+          type: "about:blank",
+          title: "Bad Request",
+          status: 400,
+          code: "INVALID_STATE",
+          detail: "Only projects in PENDING_REVIEW can be approved or rejected",
+        },
         { status: 400 }
       );
     }
@@ -51,10 +63,6 @@ export async function POST(
       where: { id },
       data: {
         status: newStatus,
-        ...(action === "APPROVE" && {
-          approvedAt: new Date(),
-          approvedById: user.id,
-        }),
       },
     });
 
@@ -64,15 +72,51 @@ export async function POST(
         action: action === "APPROVE" ? "APPROVE" : "REJECT",
         entity: "Project",
         entityId: id,
-        payload: { action, notes, previousStatus: project.status },
+        payload: {
+          action,
+          notes: notes ?? null,
+          previousStatus: project.status,
+        },
       },
     });
 
     return NextResponse.json(updatedProject);
   } catch (error) {
+    if (error instanceof Error && error.message === "UNAUTHORIZED") {
+      return NextResponse.json(
+        {
+          type: "about:blank",
+          title: "Unauthorized",
+          status: 401,
+          code: "UNAUTHORIZED",
+          detail: "Authentication required",
+        },
+        { status: 401 }
+      );
+    }
+
+    if (error instanceof Error && error.message === "FORBIDDEN") {
+      return NextResponse.json(
+        {
+          type: "about:blank",
+          title: "Forbidden",
+          status: 403,
+          code: "FORBIDDEN",
+          detail: "Only platform admins can approve or reject projects",
+        },
+        { status: 403 }
+      );
+    }
+
     console.error("POST /api/projects/[id]/approve error:", error);
     return NextResponse.json(
-      { type: "about:blank", title: "Internal server error", status: 500, code: "INTERNAL_ERROR", detail: "Failed to process approval" },
+      {
+        type: "about:blank",
+        title: "Internal server error",
+        status: 500,
+        code: "INTERNAL_ERROR",
+        detail: "Failed to process approval",
+      },
       { status: 500 }
     );
   }

@@ -91,7 +91,7 @@ export default function BulkImportPage({ params }: { params: Promise<{ id: strin
   return (
     <div className="max-w-4xl mx-auto py-8 px-4">
       <Link
-        href={`/dashboard/organizations/projects/${projectId ?? ""}/plots`}
+        href={`/organizations/projects/${projectId ?? ""}/plots`}
         className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4"
       >
         <ArrowLeft className="h-4 w-4" /> Back to Plot Inventory
@@ -167,7 +167,7 @@ export default function BulkImportPage({ params }: { params: Promise<{ id: strin
             <p className="text-lg font-semibold text-success">
               Successfully imported {summary.count} plots!
             </p>
-            <Link href={`/dashboard/organizations/projects/${projectId}/plots`}>
+            <Link href={`/organizations/projects/${projectId}/plots`}>
               <Button>Back to Plot Inventory</Button>
             </Link>
           </CardContent>

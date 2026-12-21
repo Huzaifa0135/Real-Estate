@@ -32,14 +32,18 @@ export default function LoginPage() {
       const user = sessionRes.data?.user as { role?: string } | undefined;
       const role = user?.role;
 
-      // Debug log — browser console (F12) mein dekhein
-      console.log("Logged in user role:", role);
+      // If middleware sent the user here from a protected page, go back there.
+      const next = new URLSearchParams(window.location.search).get("next");
+      if (next && next.startsWith("/") && !next.startsWith("//")) {
+        router.push(next);
+        return;
+      }
 
       // Role values must match the UserRole enum in prisma/schema.prisma
-      if (role === "PLATFORM_ADMIN" || role === "ADMIN") {
-        router.push("/dashboard/admin");
+      if (role === "PLATFORM_ADMIN") {
+        router.push("/admin");
       } else if (role === "MANAGER" || role === "ORG_STAFF") {
-        router.push("/organizations/projects"); // ✅ Sahi URL (bina /dashboard ke)
+        router.push("/organizations/projects");
       } else {
         router.push("/dashboard");
       }

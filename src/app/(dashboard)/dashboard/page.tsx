@@ -80,7 +80,7 @@ export default function InvestorDashboardPage() {
             <Home className="h-5 w-5 text-muted-foreground" />
           </Link>
           <Link
-            href="/dashboard/organizations/projects"
+            href="/organizations/projects"
             className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted transition-colors"
           >
             <div>
