@@ -13,8 +13,8 @@ export const createProjectSchema = z.object({
   priceFrom: z.number().positive("Price must be positive").optional(),
   priceTo: z.number().positive("Price must be positive").optional(),
   informationSource: z.string().min(2, "Information source is required").max(500),
-  launchDate: z.string().datetime().optional(),
-  completionDate: z.string().datetime().optional(),
+  launchDate: z.union([z.iso.date(), z.iso.datetime()]).optional(),
+  completionDate: z.union([z.iso.date(), z.iso.datetime()]).optional(),
   installmentAvailable: z.boolean().default(false),
 }).refine((data) => {
   if (data.priceFrom && data.priceTo) {
@@ -36,8 +36,8 @@ export const updateProjectSchema = z.object({
   priceFrom: z.number().positive("Price must be positive").optional(),
   priceTo: z.number().positive("Price must be positive").optional(),
   informationSource: z.string().min(2, "Information source is required").max(500).optional(),
-  launchDate: z.string().datetime().optional(),
-  completionDate: z.string().datetime().optional(),
+  launchDate: z.union([z.iso.date(), z.iso.datetime()]).optional(),
+  completionDate: z.union([z.iso.date(), z.iso.datetime()]).optional(),
   installmentAvailable: z.boolean().optional(),
 }).refine((data) => {
   if (data.priceFrom && data.priceTo) {
