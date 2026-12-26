@@ -147,12 +147,20 @@ export default function ProjectsPage() {
           <h1 className="text-3xl font-bold text-foreground">Projects</h1>
           <p className="text-muted-foreground">Manage your housing projects</p>
         </div>
-        <Link href="/organizations/projects/new">
-          <Button>
-            <Plus className="h-4 w-4 mr-2" />
-            Create Project
-          </Button>
-        </Link>
+        <div className="flex gap-3">
+          <Link href="/organizations/new">
+            <Button variant="outline">Create Organization</Button>
+          </Link>
+          <Link href="/organizations/settings">
+            <Button variant="outline">Organization Settings</Button>
+          </Link>
+          <Link href="/organizations/projects/new">
+            <Button>
+              <Plus className="h-4 w-4 mr-2" />
+              Create Project
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* Filters */}
