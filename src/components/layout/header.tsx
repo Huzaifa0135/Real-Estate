@@ -5,6 +5,8 @@ import Image from "next/image";
 import { useState } from "react";
 import { ThemeToggle } from "./theme-toggle";
 import { Menu, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useSession, signOut } from "@/lib/auth-client";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -16,6 +18,15 @@ const navLinks = [
 
 export function Header() {
   const [isOpen, setIsOpen] = useState(false);
+  const router = useRouter();
+  const { data: session } = useSession();
+
+  async function handleLogout() {
+    await signOut();
+    setIsOpen(false);
+    router.push("/login");
+    router.refresh();
+  }
 
   return (
     <header className="bg-[#0B1220] text-white sticky top-0 z-50 shadow-md border-b border-gray-800">
@@ -48,21 +59,34 @@ export function Header() {
 
         {/* Right Side (Login, Register & Theme) */}
         <div className="flex items-center gap-3 sm:gap-4">
-          {/* Login Button */}
-          <Link
-            href="/login"
-            className="hidden md:inline-flex items-center justify-center text-sm font-bold text-white hover:text-blue-400 transition-colors px-4 py-2 min-h-[44px]"
-          >
-            Login
-          </Link>
-          
-          {/* Register Button (Primary CTA) */}
-          <Link
-            href="/register"
-            className="hidden md:inline-flex items-center justify-center text-sm font-bold bg-[#0070F3] text-white px-5 py-2.5 rounded-md hover:bg-blue-600 transition-colors min-h-[44px]"
-          >
-            Register
-          </Link>
+          {session?.user ? (
+            <>
+              <span className="hidden md:inline-flex items-center text-sm font-bold text-white px-4 py-2 min-h-[44px]">
+                {session.user.name}
+              </span>
+              <button
+                onClick={handleLogout}
+                className="hidden md:inline-flex items-center justify-center text-sm font-bold bg-[#0070F3] text-white px-5 py-2.5 rounded-md hover:bg-blue-600 transition-colors min-h-[44px]"
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="hidden md:inline-flex items-center justify-center text-sm font-bold text-white hover:text-blue-400 transition-colors px-4 py-2 min-h-[44px]"
+              >
+                Login
+              </Link>
+              <Link
+                href="/register"
+                className="hidden md:inline-flex items-center justify-center text-sm font-bold bg-[#0070F3] text-white px-5 py-2.5 rounded-md hover:bg-blue-600 transition-colors min-h-[44px]"
+              >
+                Register
+              </Link>
+            </>
+          )}
           
           <ThemeToggle />
           
@@ -93,20 +117,36 @@ export function Header() {
             
             <div className="h-px w-full bg-gray-800 my-2"></div>
             
-            <Link
-              href="/login"
-              className="text-base font-bold text-white hover:text-blue-400 transition-colors"
-              onClick={() => setIsOpen(false)}
-            >
-              Login
-            </Link>
-            <Link
-              href="/register"
-              className="text-base font-bold text-[#0070F3] hover:text-blue-400 transition-colors"
-              onClick={() => setIsOpen(false)}
-            >
-              Register
-            </Link>
+            {session?.user ? (
+              <>
+                <span className="text-base font-bold text-white">
+                  {session.user.name}
+                </span>
+                <button
+                  onClick={handleLogout}
+                  className="text-left text-base font-bold text-[#0070F3] hover:text-blue-400 transition-colors"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="text-base font-bold text-white hover:text-blue-400 transition-colors"
+                  onClick={() => setIsOpen(false)}
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/register"
+                  className="text-base font-bold text-[#0070F3] hover:text-blue-400 transition-colors"
+                  onClick={() => setIsOpen(false)}
+                >
+                  Register
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}
