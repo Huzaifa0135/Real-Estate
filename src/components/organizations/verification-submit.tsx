@@ -19,7 +19,7 @@ export function VerificationSubmit({ organizationId }: { organizationId: string 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [dragActive, setDragActive] = useState(false);
-  
+
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -29,27 +29,27 @@ export function VerificationSubmit({ organizationId }: { organizationId: string 
       setDragActive(false);
     }
   };
-  
+
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
-    
+
     if (e.dataTransfer.files) {
       handleFiles(Array.from(e.dataTransfer.files));
     }
   };
-  
+
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
       handleFiles(Array.from(e.target.files));
     }
   };
-  
+
   const handleFiles = (files: File[]) => {
     const validTypes = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
     const maxSize = 10 * 1024 * 1024; // 10MB
-    
+
     files.forEach(file => {
       if (!validTypes.includes(file.type)) {
         setMessage({ type: "error", text: `${file.name}: Only PDF, JPEG, PNG, and WebP files are allowed` });
@@ -59,51 +59,53 @@ export function VerificationSubmit({ organizationId }: { organizationId: string 
         setMessage({ type: "error", text: `${file.name}: File size must be less than 10MB` });
         return;
       }
-      
+
       const id = crypto.randomUUID();
       const preview = file.type.startsWith("image/") ? URL.createObjectURL(file) : "";
-      
+
       setDocuments(prev => [...prev, { id, file, name: file.name, preview }]);
     });
   };
-  
+
   const removeDocument = (id: string) => {
     setDocuments(prev => prev.filter(doc => doc.id !== id));
   };
-  
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (documents.length === 0) {
       setMessage({ type: "error", text: "Please upload at least one document" });
       return;
     }
-    
+
     setIsSubmitting(true);
     setMessage(null);
-    
+
     try {
       // For MVP, we'll simulate file upload
       // In production, upload to S3 and get URLs
       const uploadedDocs = documents.map(doc => ({
         name: doc.name,
-        fileUrl: `/uploads/${doc.file.name}`, // Simulated URL
+        // Simulated URL (real file storage comes later). Must be a full URL,
+        // otherwise the API validation rejects it.
+        fileUrl: `${window.location.origin}/uploads/${encodeURIComponent(doc.file.name)}`,
         fileType: doc.file.type,
         fileSize: doc.file.size,
       }));
-      
+
       const res = await fetch(`/api/organizations/${organizationId}/verify`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ documents: uploadedDocs }),
       });
-      
+
       const data = await res.json();
-      
+
       if (!res.ok) {
         throw new Error(data.detail || "Failed to submit verification");
       }
-      
+
       setMessage({ type: "success", text: "Verification submitted successfully! Our team will review your documents." });
       setDocuments([]);
     } catch (error) {
@@ -112,7 +114,7 @@ export function VerificationSubmit({ organizationId }: { organizationId: string 
       setIsSubmitting(false);
     }
   };
-  
+
   const getFileIcon = (type: string) => {
     if (type === "application/pdf") return (
       <svg className="h-8 w-8 text-destructive" fill="currentColor" viewBox="0 0 24 24">
@@ -128,7 +130,7 @@ export function VerificationSubmit({ organizationId }: { organizationId: string 
       </svg>
     );
   };
-  
+
   return (
     <Card className="max-w-2xl">
       <CardHeader>
@@ -141,8 +143,8 @@ export function VerificationSubmit({ organizationId }: { organizationId: string 
             <AlertDescription>{message.text}</AlertDescription>
           </Alert>
         )}
-        
-        <form onSubmit={handleSubmit}>
+
+        <form id="verification-form" onSubmit={handleSubmit}>
           <div
             className={cn(
               "relative border-2 border-dashed rounded-lg p-8 text-center transition-colors",
@@ -172,7 +174,7 @@ export function VerificationSubmit({ organizationId }: { organizationId: string 
               </p>
             </label>
           </div>
-          
+
           {documents.length > 0 && (
             <div className="mt-6 space-y-3">
               <h4 className="font-medium text-foreground">Selected Documents ({documents.length})</h4>
@@ -199,7 +201,7 @@ export function VerificationSubmit({ organizationId }: { organizationId: string 
               </div>
             </div>
           )}
-          
+
           <div className="mt-6 p-4 bg-muted/30 rounded-lg border border-border">
             <h4 className="font-medium text-foreground mb-2">Required Documents</h4>
             <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
