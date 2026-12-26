@@ -244,8 +244,18 @@ export default function ProjectsPage() {
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-2">
                             <Link href={`/organizations/projects/${project.id}/edit`}>
-                              <Button variant="ghost" size="icon" disabled={isSubmitting === project.id}>
+                              <Button variant="ghost" size="sm" disabled={isSubmitting === project.id}>
                                 Edit
+                              </Button>
+                            </Link>
+                            <Link href={`/organizations/projects/${project.id}/plots`}>
+                              <Button variant="ghost" size="sm" disabled={isSubmitting === project.id}>
+                                Plots
+                              </Button>
+                            </Link>
+                            <Link href={`/organizations/projects/${project.id}/documents`}>
+                              <Button variant="ghost" size="sm" disabled={isSubmitting === project.id}>
+                                Documents
                               </Button>
                             </Link>
                             {getStatusOptions(project.status).length > 0 && (

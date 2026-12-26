@@ -64,7 +64,19 @@ export async function GET(
           orderBy: { plotNumber: "asc" },
         },
         documents: {
-          select: { id: true, createdAt: true },
+          where: { deletedAt: null },
+          select: {
+            id: true,
+            title: true,
+            type: true,
+            status: true,
+            description: true,
+            expiryDate: true,
+            createdAt: true,
+            currentVersion: {
+              select: { fileName: true, fileSize: true, mimeType: true },
+            },
+          },
           orderBy: { createdAt: "desc" },
         },
         _count: {
