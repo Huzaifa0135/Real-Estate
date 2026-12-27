@@ -102,6 +102,16 @@ export default async function AdminDashboardPage() {
           Go to Project Management
         </Link>
       </div>
+
+      <div className="mt-4 flex items-center gap-4 text-muted-foreground">
+        <p>Documents waiting for review?</p>
+        <Link
+          href="/admin/documents"
+          className="text-primary hover:underline font-medium"
+        >
+          Go to Document Review Queue
+        </Link>
+      </div>
     </div>
   );
 }

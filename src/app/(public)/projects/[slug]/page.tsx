@@ -35,6 +35,11 @@ export default async function PublicProjectPage({ params }: { params: Promise<{ 
       organization: {
         select: { id: true, name: true, slug: true, city: true },
       },
+      documents: {
+        where: { status: "VERIFIED", deletedAt: null },
+        select: { id: true, title: true, type: true, verifiedAt: true },
+        orderBy: { verifiedAt: "desc" },
+      },
     },
   });
 
@@ -107,6 +112,37 @@ export default async function PublicProjectPage({ params }: { params: Promise<{ 
               </div>
             )}
           </div>
+        </section>
+
+        <section className="mb-8">
+          <h2 className="text-xl font-semibold text-foreground mb-4">Verified Documents</h2>
+          {project.documents.length === 0 ? (
+            <p className="text-muted-foreground">
+              No verified documents yet for this project.
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {project.documents.map((doc) => (
+                <li
+                  key={doc.id}
+                  className="flex items-center justify-between bg-card p-4 rounded-lg border border-border"
+                >
+                  <span className="text-foreground">
+                    {doc.title}
+                    <span className="text-muted-foreground">
+                      {" "}· {doc.type.replace("_", " ")}
+                    </span>
+                  </span>
+                  <span className="text-sm text-success font-medium">
+                    Verified
+                    {doc.verifiedAt
+                      ? ` ${new Date(doc.verifiedAt).toLocaleDateString()}`
+                      : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <section className="mt-8">

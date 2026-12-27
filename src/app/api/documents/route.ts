@@ -105,3 +105,45 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
+// GET /api/documents — platform admin review queue.
+// Returns documents waiting for review (SUBMITTED or IN_REVIEW).
+export async function GET() {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (user.role !== "PLATFORM_ADMIN") {
+      return NextResponse.json(
+        { error: "Only platform admin can view the review queue" },
+        { status: 403 }
+      );
+    }
+
+    const documents = await prisma.document.findMany({
+      where: { status: { in: ["SUBMITTED", "IN_REVIEW"] }, deletedAt: null },
+      select: {
+        id: true,
+        title: true,
+        type: true,
+        status: true,
+        description: true,
+        createdAt: true,
+        project: {
+          select: {
+            id: true,
+            title: true,
+            organization: { select: { name: true } },
+          },
+        },
+        currentVersion: {
+          select: { fileName: true, fileSize: true, mimeType: true },
+        },
+      },
+      orderBy: { createdAt: "asc" },
+    });
+
+    return NextResponse.json(documents);
+  } catch (error) {
+    console.error("GET /api/documents error:", error);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  }
+}
