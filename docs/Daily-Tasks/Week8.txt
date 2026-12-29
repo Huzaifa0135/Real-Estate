@@ -1,0 +1,86 @@
+# Week 8 Report: Document Register (Module 008) - Complete (MVP)
+
+**Date:** December 28, 2026
+**Status:** ✅ COMPLETE (MVP scope done; enterprise features deferred, see below)
+
+---
+
+## Summary
+
+Completed Week 8 (Module 008: Document Register) MVP: document upload with
+validation and private storage, document register UI per project, submit for
+review, platform admin review queue with approve/reject, and verified
+documents shown on the public project page.
+
+## Completed Tasks
+
+### Document Models ✅
+- `Document`, `DocumentVersion`, `DocumentVerificationLog`,
+  `DocumentAccessLog` models in `prisma/schema.prisma`
+- `DocumentType`: NOC, LAYOUT_PLAN, APPROVAL_LETTER, COMPLETION_CERT, OTHER
+- `DocumentStatus`: DRAFT, SUBMITTED, IN_REVIEW, VERIFIED, REJECTED, EXPIRED
+- Versioning via `currentVersionId`, soft delete via `deletedAt`, legal hold flag
+
+### Document Upload API ✅
+**File:** `src/app/api/documents/route.ts` (POST)
+- Multipart upload, max 25 MB
+- Validation: PDF, JPG, PNG, DWG with magic-byte check
+  (`src/lib/upload/validate.ts`)
+- PDF page-count metadata extraction (`src/lib/upload/metadata.ts`)
+- Private storage under `private/uploads` (`src/lib/upload/storage.ts`,
+  Windows-safe paths via `path.dirname`)
+- Organization membership required; creates Document (DRAFT) + Version 1
+  in a transaction
+
+### Document Register UI ✅
+**File:** `src/app/(dashboard)/organizations/projects/[id]/documents/page.tsx`
+- Upload form: title, type, description, file
+- Register table: title, type, file name/size, status badge, upload date
+- Documents button in each project row on the projects page
+- Project API returns document title/type/status/file fields
+  (`GET /api/projects/[id]`)
+
+### Verification Workflow ✅
+**File:** `src/app/api/documents/[id]/route.ts` (PATCH)
+- `SUBMIT`: organization member sends DRAFT/REJECTED document for review
+- `APPROVE` / `REJECT`: platform admin only; rejection reason required
+- Every decision writes a `DocumentVerificationLog` entry
+- Submit for Review button on the documents page
+
+### Admin Review Queue ✅
+**Files:** `src/app/(dashboard)/admin/documents/page.tsx`,
+`GET /api/documents` (platform admin only)
+- Lists SUBMITTED / IN_REVIEW documents with project and organization
+- Approve and Reject (with reason) actions
+- Link from Admin Dashboard
+
+### Public Verified Documents ✅
+**File:** `src/app/(public)/projects/[slug]/page.tsx`
+- Verified Documents section on the public project page
+- Only VERIFIED documents are public; title, type and verified date shown
+- The file itself stays private
+
+### Tests ✅
+- `tests/unit/document-upload.test.ts` (12 tests)
+- Full suite: 83/83 tests pass, typecheck clean, production build passes
+
+---
+
+## Deferred (enterprise scope, not MVP)
+
+These spec items are intentionally deferred and are NOT claimed as done:
+- Chunked upload for >100 MB files
+- Virus scanning queue
+- S3-compatible storage with SSE-KMS encryption
+- Watermark and QR generation on verified documents
+- Expiry notification cron and channels
+- Document version upload UI (v2+), soft-delete UI
+- Compliance exports
+
+## Notes
+
+- Multi-tenancy enforced: upload/submit require organization membership,
+  review requires PLATFORM_ADMIN role
+- Uploaded files are stored privately and are never served publicly
+- Manual verification: upload (201) → submit (200) → admin approve →
+  document shows VERIFIED in the register

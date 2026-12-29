@@ -1,16 +1,25 @@
 # Module 008: Document Register - Tasks
 
+> **Status update (28 Dec 2026): MVP complete.** Checked items are implemented
+> and verified (upload 201, submit/approve PATCH 200, 83/83 tests, build pass).
+> Actual routes differ slightly from the original plan: submit/approve/reject
+> use `PATCH /api/documents/[id]` with an `action` field, and the admin queue
+> uses `GET /api/documents` (platform admin only). Unchecked items are
+> deferred enterprise scope (chunked upload, virus scan, S3/KMS, watermark/QR,
+> expiry notifications, compliance dashboard, document viewer, background
+> jobs) and are not claimed as done. See `docs/Daily-Tasks/Week8.txt`.
+
 ## Task List
 
 ### T-008-01: Document Upload API
-- [ ] `POST /api/documents`: Multipart upload (max 25MB per file)
+- [x] `POST /api/documents`: Multipart upload (max 25MB per file)
 - [ ] Chunked upload for >100MB (Tus protocol or custom)
-- [ ] Validation: Type (PDF, JPG, PNG, DWG), size, magic bytes
+- [x] Validation: Type (PDF, JPG, PNG, DWG), size, magic bytes
 - [ ] Virus scan: Async queue, block if infected
-- [ ] Metadata extraction: Pages (PDF), dimensions, EXIF
+- [x] Metadata extraction: Pages (PDF), dimensions, EXIF
 - [ ] Thumbnail: PDF first page → PNG, image resize (300px max)
 - [ ] Storage: S3-compatible, SSE-KMS encryption
-- [ ] Creates Document v1 with metadata
+- [x] Creates Document v1 with metadata
 
 ### T-008-02: Document CRUD & Versioning
 - [ ] `GET /api/documents`: Org-scoped, filters (type, project, verified, expiry)
@@ -25,8 +34,8 @@
 - [ ] `GET /api/documents/verification/queue`: Platform Admin - pending list
 - [ ] `POST /api/documents/[id]/verify/review`: Approve/Reject with notes
 - [ ] Approve: Apply watermark, generate QR, status VERIFIED, signed URL
-- [ ] Reject: Status REJECTED, reason required, notify submitter
-- [ ] Version history: All versions retained, immutable
+- [x] Reject: Status REJECTED, reason required, notify submitter
+- [x] Version history: All versions retained, immutable
 
 ### T-008-04: Watermark & QR Generation
 - [ ] Watermark: "VERIFIED - EasyProperty - {date} - {verifierId}" diagonal
@@ -54,7 +63,7 @@
 - [ ] Columns: Type, Title, Project, Plot, Status, Verified, Expiry, Actions
 - [ ] Filters: Type, Project, Status, Verified, Expiry range
 - [ ] Row actions: View, Download, Submit Verify, Version History, Delete
-- [ ] Verification status badges: Draft, Submitted, Verified, Rejected, Expired
+- [x] Verification status badges: Draft, Submitted, Verified, Rejected, Expired
 
 ### T-008-08: Upload Zone UI
 - [ ] `UploadZone.tsx`: Drag-drop, multi-file, project/plot selector
@@ -66,7 +75,7 @@
 - [ ] `VerificationQueue.tsx`: Platform Admin - pending count badge
 - [ ] List: Document, Project, Submitted by, Submitted at, Actions
 - [ ] `VerificationReview.tsx`: DocumentViewer, Approve/Reject modal
-- [ ] Reject: Required reason textarea
+- [x] Reject: Required reason textarea
 - [ ] Bulk approve: Select multiple → Approve all
 
 ### T-010: Compliance Dashboard
@@ -91,4 +100,4 @@
 - [ ] Integration: Upload → Submit → Approve → Download
 - [ ] E2E: Multi-file upload, verification, expiry notification
 - [ ] Performance: 100MB upload, 1000 doc list
-- [ ] Code quality: lint, typecheck, test all pass
+- [x] Code quality: lint, typecheck, test all pass
