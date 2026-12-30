@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ThemeToggle } from "./theme-toggle";
 import { Menu, X } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -18,8 +18,16 @@ const navLinks = [
 
 export function Header() {
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const router = useRouter();
   const { data: session } = useSession();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   async function handleLogout() {
     await signOut();
@@ -29,44 +37,45 @@ export function Header() {
   }
 
   return (
-    <header className="bg-[#0B1220] text-white sticky top-0 z-50 shadow-md border-b border-gray-800">
-      <div className="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
-        
-        {/* Logo Section */}
-        <Link href="/" className="flex items-center gap-2 group">
-          <Image 
-            src="/logo.svg" 
-            alt="EasyProperty Logo" 
-            width={180} 
-            height={40} 
-            className="h-10 w-auto object-contain group-hover:opacity-90 transition-opacity"
+    <header
+      className={`sticky top-0 z-50 border-b border-border bg-card/90 text-foreground backdrop-blur-xl transition-shadow duration-300 ${
+        scrolled ? "shadow-md" : "shadow-none"
+      }`}
+    >
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+        <Link href="/" className="flex shrink-0 items-center" aria-label="EasyProperty home">
+          <Image
+            src="/logo.svg"
+            alt="EasyProperty"
+            width={190}
+            height={44}
+            className="h-10 w-auto object-contain transition-transform duration-300 hover:scale-[1.02]"
             priority
           />
         </Link>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-6 lg:gap-8">
+        <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation">
           {navLinks.map((link) => (
             <Link
               key={link.label}
               href={link.href}
-              className="text-sm font-semibold text-gray-300 hover:text-white transition-colors"
+              className="group relative py-2 text-sm font-semibold text-muted-foreground transition-colors duration-200 hover:text-primary"
             >
               {link.label}
+              <span className="absolute inset-x-0 -bottom-0.5 h-0.5 origin-left scale-x-0 rounded-full bg-accent transition-transform duration-300 group-hover:scale-x-100" />
             </Link>
           ))}
         </nav>
 
-        {/* Right Side (Login, Register & Theme) */}
-        <div className="flex items-center gap-3 sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-3">
           {session?.user ? (
             <>
-              <span className="hidden md:inline-flex items-center text-sm font-bold text-white px-4 py-2 min-h-[44px]">
+              <span className="hidden min-h-[44px] items-center rounded-full bg-secondary px-4 py-2 text-sm font-bold text-primary ring-1 ring-border md:inline-flex">
                 {session.user.name}
               </span>
               <button
                 onClick={handleLogout}
-                className="hidden md:inline-flex items-center justify-center text-sm font-bold bg-[#0070F3] text-white px-5 py-2.5 rounded-md hover:bg-blue-600 transition-colors min-h-[44px]"
+                className="hidden min-h-[44px] items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md md:inline-flex"
               >
                 Logout
               </button>
@@ -75,24 +84,24 @@ export function Header() {
             <>
               <Link
                 href="/login"
-                className="hidden md:inline-flex items-center justify-center text-sm font-bold text-white hover:text-blue-400 transition-colors px-4 py-2 min-h-[44px]"
+                className="hidden min-h-[44px] items-center justify-center rounded-full px-4 py-2 text-sm font-bold text-foreground transition-colors duration-200 hover:text-primary md:inline-flex"
               >
                 Login
               </Link>
               <Link
                 href="/register"
-                className="hidden md:inline-flex items-center justify-center text-sm font-bold bg-[#0070F3] text-white px-5 py-2.5 rounded-md hover:bg-blue-600 transition-colors min-h-[44px]"
+                className="hidden min-h-[44px] items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md md:inline-flex"
               >
                 Register
               </Link>
             </>
           )}
-          
+
           <ThemeToggle />
-          
+
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-2 text-white hover:text-blue-400 transition-colors"
+            className="rounded-full p-2.5 text-foreground ring-1 ring-border transition-colors duration-200 hover:bg-muted hover:text-primary md:hidden"
             aria-label="Toggle menu"
           >
             {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -100,31 +109,26 @@ export function Header() {
         </div>
       </div>
 
-      {/* Mobile Menu */}
       {isOpen && (
-        <div className="md:hidden bg-[#0B1220] border-t border-gray-800">
-          <div className="px-4 py-6 flex flex-col gap-4">
+        <div className="animate-fade-up border-t border-border bg-card shadow-lg md:hidden">
+          <div className="flex flex-col gap-1 px-4 py-4">
             {navLinks.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
-                className="text-base font-semibold text-gray-300 hover:text-white transition-colors"
+                className="rounded-xl px-4 py-3 text-base font-semibold text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-primary"
                 onClick={() => setIsOpen(false)}
               >
                 {link.label}
               </Link>
             ))}
-            
-            <div className="h-px w-full bg-gray-800 my-2"></div>
-            
+            <div className="my-3 h-px w-full bg-border" />
             {session?.user ? (
               <>
-                <span className="text-base font-bold text-white">
-                  {session.user.name}
-                </span>
+                <span className="px-4 text-base font-bold text-foreground">{session.user.name}</span>
                 <button
                   onClick={handleLogout}
-                  className="text-left text-base font-bold text-[#0070F3] hover:text-blue-400 transition-colors"
+                  className="rounded-xl px-4 py-3 text-left text-base font-bold text-primary transition-colors duration-200 hover:bg-muted"
                 >
                   Logout
                 </button>
@@ -133,14 +137,14 @@ export function Header() {
               <>
                 <Link
                   href="/login"
-                  className="text-base font-bold text-white hover:text-blue-400 transition-colors"
+                  className="rounded-xl px-4 py-3 text-base font-bold text-foreground transition-colors duration-200 hover:bg-muted hover:text-primary"
                   onClick={() => setIsOpen(false)}
                 >
                   Login
                 </Link>
                 <Link
                   href="/register"
-                  className="text-base font-bold text-[#0070F3] hover:text-blue-400 transition-colors"
+                  className="rounded-xl bg-primary px-4 py-3 text-center text-base font-bold text-primary-foreground shadow-sm"
                   onClick={() => setIsOpen(false)}
                 >
                   Register

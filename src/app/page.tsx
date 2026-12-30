@@ -9,7 +9,7 @@ const featuredProjects = [
     price: "PKR 45 Lac - 2.5 Cr",
     type: "Residential",
     status: "Verified",
-    image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
   },
   {
     id: "2",
@@ -18,7 +18,7 @@ const featuredProjects = [
     price: "PKR 35 Lac - 1.8 Cr",
     type: "Residential",
     status: "Verified",
-    image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+    image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
   },
   {
     id: "3",
@@ -36,6 +36,7 @@ const featuredProjects = [
     price: "PKR 55 Lac - 3 Cr",
     type: "Residential",
     status: "Under Review",
+    image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
   },
 ];
 
@@ -50,10 +51,10 @@ export default function Home() {
   return (
     <div className="bg-background text-foreground min-h-screen">
       {/* Hero Section */}
-      <section className="relative bg-primary text-primary-foreground">
+      <section className="relative bg-gradient-to-br from-primary via-primary to-emerald-950 text-primary-foreground overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
           <div className="max-w-3xl">
-            <p className="text-secondary font-semibold tracking-wide uppercase text-sm mb-4">
+            <p className="text-accent font-semibold tracking-wide uppercase text-sm mb-4">
               Housing Transparency & Investor Intelligence
             </p>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight mb-6">
@@ -65,12 +66,12 @@ export default function Home() {
           </div>
 
           {/* Search Bar */}
-          <div className="bg-card text-foreground rounded-xl shadow-xl border border-border p-4 sm:p-6 max-w-5xl">
+          <div className="bg-card text-foreground rounded-2xl shadow-2xl border border-border p-4 sm:p-6 max-w-5xl">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div className="flex flex-col gap-1">
                 <label className="text-sm font-medium text-muted-foreground">Location</label>
                 <div className="flex items-center gap-2 border border-border rounded-lg px-3 py-2.5 bg-background">
-                  <MapPin className="h-5 w-5 text-secondary flex-shrink-0" />
+                  <MapPin className="h-5 w-5 text-accent flex-shrink-0" />
                   <input
                     type="text"
                     placeholder="City or area"
@@ -81,7 +82,7 @@ export default function Home() {
               <div className="flex flex-col gap-1">
                 <label className="text-sm font-medium text-muted-foreground">Property Type</label>
                 <div className="flex items-center gap-2 border border-border rounded-lg px-3 py-2.5 bg-background">
-                  <Building2 className="h-5 w-5 text-secondary flex-shrink-0" />
+                  <Building2 className="h-5 w-5 text-accent flex-shrink-0" />
                   <select className="w-full bg-transparent outline-none text-foreground">
                     <option value="">All types</option>
                     <option value="residential">Residential</option>
@@ -93,7 +94,7 @@ export default function Home() {
               <div className="flex flex-col gap-1">
                 <label className="text-sm font-medium text-muted-foreground">Price Range</label>
                 <div className="flex items-center gap-2 border border-border rounded-lg px-3 py-2.5 bg-background">
-                  <House className="h-5 w-5 text-secondary flex-shrink-0" />
+                  <House className="h-5 w-5 text-accent flex-shrink-0" />
                   <select className="w-full bg-transparent outline-none text-foreground">
                     <option value="">Any range</option>
                     <option value="0-50">Up to 50 Lac</option>
@@ -103,13 +104,31 @@ export default function Home() {
                 </div>
               </div>
               <div className="flex items-end">
-                <button className="w-full bg-secondary text-secondary-foreground font-semibold py-3 px-6 rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center gap-2 min-h-[44px]">
+                <button className="w-full bg-accent text-accent-foreground font-semibold py-3 px-6 rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center gap-2 min-h-[44px]">
                   <Search className="h-5 w-5" />
                   Search
                 </button>
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Stats strip */}
+      <section className="bg-card border-b border-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+          {[
+            ["Verified Projects", "Document checked"],
+            ["Transparent Prices", "No hidden charges"],
+            ["Legal Verification", "NOC and approvals"],
+            ["Investor Intelligence", "Compare with confidence"],
+          ].map(([title, sub]) => (
+            <div key={title}>
+              <p className="text-lg font-extrabold text-primary">{title}</p>
+              <p className="text-sm text-muted-foreground">{sub}</p>
+              <div className="mx-auto mt-3 h-1 w-12 rounded-full bg-accent" />
+            </div>
+          ))}
         </div>
       </section>
 
@@ -121,7 +140,7 @@ export default function Home() {
               <h2 className="text-3xl font-bold text-foreground mb-2">Featured Projects</h2>
               <p className="text-muted-foreground">Explore verified housing projects across Pakistan</p>
             </div>
-            <Link href="/projects" className="text-secondary font-semibold flex items-center gap-1 hover:gap-2 transition-all">
+            <Link href="/projects" className="text-accent font-semibold flex items-center gap-1 hover:gap-2 transition-all">
               View all projects <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -130,19 +149,26 @@ export default function Home() {
             {featuredProjects.map((project) => (
               <article
                 key={project.id}
-                className="bg-card border border-border rounded-xl overflow-hidden shadow-sm hover:shadow-md hover:border-secondary transition-all flex flex-col"
+                className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-accent transition-all flex flex-col"
               >
-                <div className="aspect-[4/3] bg-muted flex items-center justify-center border-b border-border">
-                  <Building className="h-12 w-12 text-muted-foreground/50" />
+                <div className="aspect-[4/3] bg-muted overflow-hidden border-b border-border">
+                  {project.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={project.image} alt={project.title} className="h-full w-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+                  ) : (
+                    <div className="h-full w-full flex items-center justify-center">
+                      <Building className="h-12 w-12 text-muted-foreground/50" />
+                    </div>
+                  )}
                 </div>
                 <div className="p-4 flex flex-col flex-grow">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-medium text-secondary bg-secondary/10 px-2 py-1 rounded">
+                    <span className="text-xs font-medium text-primary bg-secondary px-2 py-1 rounded">
                       {project.type}
                     </span>
                     <span className={`text-xs font-medium px-2 py-1 rounded ${
                       project.status === "Verified"
-                        ? "text-primary bg-primary/10"
+                        ? "text-success bg-success/10"
                         : "text-muted-foreground bg-muted"
                     }`}>
                       {project.status}
@@ -152,11 +178,11 @@ export default function Home() {
                   <p className="text-sm text-muted-foreground flex items-center gap-1 mb-2">
                     <MapPin className="h-4 w-4" /> {project.location}
                   </p>
-                  <p className="text-sm font-semibold text-foreground mb-4">{project.price}</p>
+                  <p className="text-base font-bold text-primary mb-4">{project.price}</p>
                   <div className="mt-auto">
                     <Link
                       href="/projects"
-                      className="inline-flex items-center justify-center w-full bg-primary text-primary-foreground text-sm font-semibold py-2.5 rounded-lg hover:opacity-90 transition-opacity min-h-[44px]"
+                      className="inline-flex items-center justify-center w-full bg-accent text-accent-foreground text-sm font-semibold py-2.5 rounded-xl hover:opacity-90 transition-opacity min-h-[44px]"
                     >
                       View Details
                     </Link>
@@ -181,10 +207,10 @@ export default function Home() {
             {trustIndicators.map((item) => (
               <div
                 key={item.title}
-                className="bg-background border border-border rounded-xl p-6 text-center hover:border-secondary transition-colors"
+                className="bg-background border border-border rounded-2xl p-6 text-center shadow-sm hover:shadow-lg hover:border-accent transition-all transition-colors"
               >
-                <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-secondary/10 flex items-center justify-center">
-                  <item.icon className="h-7 w-7 text-secondary" />
+                <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-accent/15 flex items-center justify-center">
+                  <item.icon className="h-7 w-7 text-primary" />
                 </div>
                 <h3 className="text-lg font-semibold text-foreground mb-2">{item.title}</h3>
                 <p className="text-sm text-muted-foreground">{item.description}</p>
@@ -195,7 +221,7 @@ export default function Home() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 sm:py-20 bg-primary text-primary-foreground">
+      <section className="py-16 sm:py-20 bg-gradient-to-br from-primary to-emerald-950 text-primary-foreground">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl sm:text-4xl font-bold mb-4">Join EasyProperty Today</h2>
           <p className="text-lg text-primary-foreground/80 mb-8 max-w-2xl mx-auto">
@@ -204,7 +230,7 @@ export default function Home() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               href="/register"
-              className="inline-flex items-center justify-center bg-secondary text-secondary-foreground font-semibold px-8 py-3 rounded-lg hover:opacity-90 transition-opacity min-h-[44px]"
+              className="inline-flex items-center justify-center bg-accent text-accent-foreground font-semibold px-8 py-3 rounded-lg hover:opacity-90 transition-opacity min-h-[44px]"
             >
               Register Now
             </Link>

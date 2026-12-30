@@ -1,41 +1,70 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:is(.dark *));
+
 @theme {
+    /* EasyProperty Dual Theme — Emerald + Gold Design B (chosen by owner, 30 Dec 2026) */
     /* Light Mode */
-    --color-background: #F8FAFC;
-    --color-foreground: #0F172A;
-    /* Dark text for light bg */
+    --color-background: #FAF7F0;
+    --color-foreground: #1F2A24;
     --color-surface: #FFFFFF;
     --color-card: #FFFFFF;
-    --color-border: #E2E8F0;
+    --color-card-foreground: #1F2A24;
+    --color-popover: #FFFFFF;
+    --color-popover-foreground: #1F2A24;
+    --color-border: #E7DFC8;
+    --color-input: #E7DFC8;
+    --color-ring: #C9A227;
 
-    --color-teal: #0D9488;
-    --color-teal-hover: #0F766E;
+    --color-primary: #064E3B;
+    --color-primary-foreground: #FFFFFF;
+    --color-secondary: #E6F0E9;
+    --color-secondary-foreground: #064E3B;
+    --color-accent: #C9A227;
+    --color-accent-foreground: #1F2A24;
 
-    --color-success: #0D9488;
+    --color-teal: #C9A227;
+    --color-teal-hover: #A8871F;
+    --color-success: #0E9F6E;
+    --color-success-foreground: #FFFFFF;
     --color-warning: #D97706;
+    --color-destructive: #DC2626;
+    --color-destructive-foreground: #FFFFFF;
 
-    --color-muted: #475569;
+    --color-muted: #F1EBDD;
+    --color-muted-foreground: #6B7280;
 }
 
 /* Dark Mode Overrides */
 .dark {
-    --color-background: #0B1220;
-    /* Deep Navy */
-    --color-foreground: #F8FAFC;
-    /* White text for dark bg */
-    --color-surface: #111C2E;
-    /* Lighter Navy for cards */
-    --color-border: #1E293B;
+    --color-background: #0A1512;
+    --color-foreground: #EAF2EC;
+    --color-surface: #14241E;
+    --color-card: #14241E;
+    --color-card-foreground: #EAF2EC;
+    --color-popover: #14241E;
+    --color-popover-foreground: #EAF2EC;
+    --color-border: #24473A;
+    --color-input: #24473A;
+    --color-ring: #D4AF37;
 
-    --color-teal: #2DD4BF;
-    /* Brighter Teal */
-    --color-teal-hover: #5EEAD4;
+    --color-primary: #0B6B4F;
+    --color-primary-foreground: #FFFFFF;
+    --color-secondary: #1B3329;
+    --color-secondary-foreground: #E7D9A8;
+    --color-accent: #D4AF37;
+    --color-accent-foreground: #0A1512;
 
-    --color-success: #2DD4BF;
+    --color-teal: #D4AF37;
+    --color-teal-hover: #E7C95C;
+    --color-success: #34D399;
+    --color-success-foreground: #0A1512;
     --color-warning: #FBBF24;
+    --color-destructive: #F87171;
+    --color-destructive-foreground: #1A0505;
 
-    --color-muted: #94A3B8;
+    --color-muted: #1B3329;
+    --color-muted-foreground: #9DB4A8;
 }
 
 body {
@@ -61,10 +90,30 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #CBD5E1;
+    background: #E7D9A8;
     border-radius: 4px;
 }
 
 .dark ::-webkit-scrollbar-thumb {
-    background: #334155;
+    background: #24473A;
+}
+
+html { scroll-behavior: smooth; }
+::selection { background: #C9A227; color: #1F2A24; }
+.dark ::selection { background: #D4AF37; color: #0A1512; }
+
+/* Professional card animations — balanced, not heavy */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes soft-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.animate-fade-up { animation: fade-up .55s ease-out both; }
+.animate-soft-float { animation: soft-float 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up, .animate-soft-float { animation: none; }
+  html { scroll-behavior: auto; }
 }
