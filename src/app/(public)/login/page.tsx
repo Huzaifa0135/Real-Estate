@@ -39,14 +39,9 @@ export default function LoginPage() {
         return;
       }
 
-      // Role values must match the UserRole enum in prisma/schema.prisma
-      if (role === "PLATFORM_ADMIN") {
-        router.push("/admin");
-      } else if (role === "MANAGER" || role === "ORG_STAFF") {
-        router.push("/organizations/projects");
-      } else {
-        router.push("/dashboard");
-      }
+      // One account, one dashboard. Capabilities show inside dashboard.
+      void role;
+      router.push("/dashboard");
     } catch (err) {
       console.error("Session fetch error:", err);
       setError("Login successful, but failed to redirect. Please try again.");
