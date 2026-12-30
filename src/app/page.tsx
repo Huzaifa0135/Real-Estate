@@ -133,7 +133,7 @@ export default function Home() {
       </section>
 
       {/* Featured Projects */}
-      <section className="py-16 sm:py-20 bg-background">
+      <section id="featured" className="scroll-mt-24 py-16 sm:py-20 bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
             <div>
@@ -195,7 +195,7 @@ export default function Home() {
       </section>
 
       {/* Trust Indicators */}
-      <section className="py-16 sm:py-20 bg-card border-y border-border">
+      <section id="trust" className="scroll-mt-24 py-16 sm:py-20 bg-card border-y border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-foreground mb-2">Why Trust EasyProperty</h2>
@@ -221,7 +221,7 @@ export default function Home() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 sm:py-20 bg-gradient-to-br from-primary to-emerald-950 text-primary-foreground">
+      <section id="contact" className="scroll-mt-24 py-16 sm:py-20 bg-gradient-to-br from-primary to-emerald-950 text-primary-foreground">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl sm:text-4xl font-bold mb-4">Join EasyProperty Today</h2>
           <p className="text-lg text-primary-foreground/80 mb-8 max-w-2xl mx-auto">

@@ -9,7 +9,7 @@ function Card({ className, ...props }: CardProps) {
     return (
         <div
             className={cn(
-                "animate-fade-up rounded-2xl border border-border bg-card text-card-foreground shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:border-accent/50 hover:shadow-xl",
+                "rounded-2xl border border-border bg-card text-card-foreground shadow-sm transition-all duration-300 ease-out hover:border-accent/50 hover:shadow-md",
                 className
             )}
             {...props}

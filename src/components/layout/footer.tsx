@@ -2,10 +2,10 @@ import Link from "next/link";
 
 const footerLinks = [
   { href: "/", label: "Home" },
-  { href: "/projects", label: "Buy" },
-  { href: "/projects", label: "Rent" },
-  { href: "/projects", label: "About" },
-  { href: "/projects", label: "Contact" },
+  { href: "/projects", label: "Projects" },
+  { href: "/#featured", label: "Featured" },
+  { href: "/#trust", label: "Why Trust Us" },
+  { href: "/#contact", label: "Contact" },
 ];
 
 export function Footer() {

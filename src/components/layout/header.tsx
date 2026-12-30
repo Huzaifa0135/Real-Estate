@@ -5,21 +5,22 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { ThemeToggle } from "./theme-toggle";
 import { Menu, X } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useSession, signOut } from "@/lib/auth-client";
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/projects", label: "Buy" },
-  { href: "/projects", label: "Rent" },
-  { href: "/projects", label: "About" },
-  { href: "/projects", label: "Contact" },
+  { href: "/projects", label: "Projects" },
+  { href: "/#featured", label: "Featured" },
+  { href: "/#trust", label: "Why Trust Us" },
+  { href: "/#contact", label: "Contact" },
 ];
 
 export function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
   const { data: session } = useSession();
 
   useEffect(() => {
@@ -59,10 +60,10 @@ export function Header() {
             <Link
               key={link.label}
               href={link.href}
-              className="group relative py-2 text-sm font-semibold text-muted-foreground transition-colors duration-200 hover:text-primary"
+              className={`group relative py-2 text-sm font-semibold transition-colors duration-200 hover:text-primary ${pathname === link.href ? "text-primary" : "text-muted-foreground"}`}
             >
               {link.label}
-              <span className="absolute inset-x-0 -bottom-0.5 h-0.5 origin-left scale-x-0 rounded-full bg-accent transition-transform duration-300 group-hover:scale-x-100" />
+              <span className={`absolute inset-x-0 -bottom-0.5 h-0.5 origin-left rounded-full bg-accent transition-transform duration-300 group-hover:scale-x-100 ${pathname === link.href ? "scale-x-100" : "scale-x-0"}`} />
             </Link>
           ))}
         </nav>
@@ -70,15 +71,20 @@ export function Header() {
         <div className="flex items-center gap-2 sm:gap-3">
           {session?.user ? (
             <>
-              <span className="hidden min-h-[44px] items-center rounded-full bg-secondary px-4 py-2 text-sm font-bold text-primary ring-1 ring-border md:inline-flex">
-                {session.user.name}
-              </span>
-              <button
-                onClick={handleLogout}
-                className="hidden min-h-[44px] items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md md:inline-flex"
-              >
-                Logout
-              </button>
+              <details className="relative hidden md:block">
+                <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-2 rounded-full bg-secondary py-1.5 pl-1.5 pr-4 text-sm font-bold text-primary ring-1 ring-border [&::-webkit-details-marker]:hidden">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-extrabold text-primary-foreground">
+                    {(session.user.name || session.user.email || "U").slice(0, 1).toUpperCase()}
+                  </span>
+                  {session.user.name || "My Account"}
+                </summary>
+                <div className="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-border bg-card p-2 shadow-xl">
+                  <Link href="/profile" className="block rounded-xl px-4 py-3 text-sm font-semibold hover:bg-muted hover:text-primary">My Profile</Link>
+                  <Link href="/dashboard" className="block rounded-xl px-4 py-3 text-sm font-semibold hover:bg-muted hover:text-primary">My Dashboard</Link>
+                  <Link href="/organizations/projects" className="block rounded-xl px-4 py-3 text-sm font-semibold hover:bg-muted hover:text-primary">My Society</Link>
+                  <button onClick={handleLogout} className="block w-full rounded-xl px-4 py-3 text-left text-sm font-bold text-destructive hover:bg-muted">Logout</button>
+                </div>
+              </details>
             </>
           ) : (
             <>
@@ -125,7 +131,8 @@ export function Header() {
             <div className="my-3 h-px w-full bg-border" />
             {session?.user ? (
               <>
-                <span className="px-4 text-base font-bold text-foreground">{session.user.name}</span>
+                <Link href="/profile" className="rounded-xl px-4 py-3 text-base font-bold text-foreground hover:bg-muted" onClick={() => setIsOpen(false)}>My Profile</Link>
+                <Link href="/dashboard" className="rounded-xl px-4 py-3 text-base font-bold text-foreground hover:bg-muted" onClick={() => setIsOpen(false)}>My Dashboard</Link>
                 <button
                   onClick={handleLogout}
                   className="rounded-xl px-4 py-3 text-left text-base font-bold text-primary transition-colors duration-200 hover:bg-muted"
