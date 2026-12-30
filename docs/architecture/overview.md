@@ -55,3 +55,11 @@ EasyProperty is built as a **Single Monolithic Application** using Next.js. We d
 │   - Organization & Project Data                              │
 │   - Document & Enquiry Records                               │
 └──────────────────────────────────────────────────────────────┘
+
+## Profile & Capability Architecture — Updated 31 December 2026
+
+The authenticated experience is one profile (`/profile`) and one dashboard (`/dashboard`) per user. Normal User and Investor Tools are available to every registered user. Society Manager/Staff capability comes from organization membership for a specific society. Platform Admin is a separate global capability for the EasyProperty team.
+
+Login redirects to `/dashboard` or a safe requested protected path. Header avatar menu links to My Profile, My Dashboard, My Society/Create Society, and Logout. Server-side authorization remains mandatory for every protected page and API; UI visibility is not security. Browser Back and Refresh must preserve a valid session.
+
+See `docs/profile-capability-system.md` and `docs/security/access-control.md`.

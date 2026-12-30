@@ -151,3 +151,14 @@
 - Final acceptance checklist.
 - All tests green.
 - Submit.
+## Profile & Capability Update — 31 December 2026
+
+The product direction is updated from separate role-based main dashboards to **one account, one profile, and one dashboard** with additive capabilities:
+
+- Every registered user is a Normal User with Investor Tools.
+- Creating a society from the profile adds Society Manager capability for that society.
+- Platform Admin remains separate and restricted.
+- Login opens `/dashboard`; profile is at `/profile`; Back/Refresh must not log out a valid session.
+- Existing Weeks 1–8 work and data are preserved. Week 9 Public Directory follows profile/dashboard verification.
+
+Full design: `docs/profile-capability-system.md`.

@@ -55,7 +55,7 @@ EasyProperty proposes to address these challenges through:
 - Visible information sources, update dates and document-review statuses.
 - Basic installment and financial-estimation tools with clear assumptions.
 - Investor enquiries and status tracking.
-- Organization-level dashboards and controlled administration.
+- One profile and one dashboard per user, with Investor Tools, My Listings, My Society management, and controlled Platform Admin access.
 - Due-diligence checklists and explainable warnings for incomplete or unusual information.
 
 These features represent a **proposed value proposition**, not proof that EasyProperty has already demonstrated market demand. A small pilot with a willing society/developer and feedback from target investors should be used to validate it.
@@ -131,15 +131,17 @@ These pain points should be treated as research hypotheses until validated with 
 
 ## User Roles
 
-| Role | Main permissions and responsibilities |
-|---|---|
-| Visitor | View public, published project information and use public search. |
-| Investor / Buyer | Compare projects, use calculators, submit enquiries and track own requests. |
-| Society / Developer Manager | Manage authorized organization profile, projects, plots, document status and incoming enquiries. |
-| Organization Staff (optional) | Perform explicitly assigned duties within their organization. |
-| Platform Administrator | Review publication requests, handle reports, manage moderation and inspect audit records. |
+EasyProperty uses **one account, one profile, and one dashboard**. Capabilities are additive, not separate logins or separate main dashboards. Full design: `docs/profile-capability-system.md`.
 
-**Multi-organization rule:** A user must only access organization records they are authorized to manage. Knowing a society ID, project ID or plot ID is not sufficient authorization.
+| Capability | Main permissions and responsibilities |
+|---|---|
+| Visitor | Browse published projects and verified document status without logging in. |
+| Normal User / Investor | Every registered user. Manage own profile/photo, save and compare projects, use calculators, submit enquiries, track own requests, and create sell listings. |
+| Society Manager | A normal user who creates a society, or is promoted in it. Manage that society profile, projects, plots, document status, members, and incoming enquiries while keeping investor access. |
+| Society Staff | Invited/promoted society member with limited plots, documents, and enquiry work. |
+| Platform Administrator | EasyProperty platform team only. Review documents/publications, handle reports, manage moderation, and inspect audit records. |
+
+Login opens `/dashboard`. The header profile menu contains My Profile, My Dashboard, My Society/Create Society, and Logout. Browser Back and Refresh must not log out a valid session.
 
 ## Technology Stack
 

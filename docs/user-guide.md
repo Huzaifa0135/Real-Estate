@@ -131,3 +131,15 @@ A: No. EasyProperty connects buyers and societies. Financial transactions happen
 
 **Q: What does "Information Source" mean?**
 A: It tells you where the data came from. We do not claim legal verification unless it explicitly says "Verified."
+
+## Profile & Dashboard Update — 31 December 2026
+
+After login, every user opens **My Dashboard**. The profile menu in the header contains My Profile, My Dashboard, My Society/Create Society, and Logout.
+
+- Investor Tools are inside the normal profile: saved projects, compare, enquiries, and alerts.
+- A normal user can edit name/profile photo, sell a plot/house, and create a society from the profile.
+- Creating a society makes the user Society Manager for that society while keeping normal/investor access.
+- Platform Admin tools are visible only to the EasyProperty platform team.
+- Browser Back and Refresh do not log you out. Use Logout when you want to sign out.
+
+Full design: `docs/profile-capability-system.md`.
