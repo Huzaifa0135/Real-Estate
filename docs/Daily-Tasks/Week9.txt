@@ -1,0 +1,22 @@
+Week 9 - Public Directory
+Roadmap dates: 21-27 Dec 2026
+Completed locally: 2 Jan 2027
+
+Done:
+- Public project listing page at /projects showing only PUBLISHED projects.
+- Listing cards show price, city/area, society, available plots, verified documents count, source, and last updated date.
+- Public project detail page at /projects/[slug] showing price, source, last updated, plot summary, verified documents, and contact society action.
+- Verified Documents public section proven live on Demo Residency detail page.
+- SEO sitemap at /sitemap.xml including home, /projects, and published project detail pages.
+- Robots file at /robots.txt allowing public pages and disallowing dashboard, admin, profile, and API routes.
+- Seed fix: Demo Residency status is restored to PUBLISHED when seed runs again.
+
+Proof:
+- npx tsc --noEmit: clean.
+- npm test: 91/91 tests passed.
+- npm run build: passed, 25/25 pages, routes include /projects, /projects/[slug], /robots.txt, /sitemap.xml.
+- Browser test: Demo Residency card showing on /projects, detail page opening correctly, sitemap.xml showing published project URL.
+
+Deferred honestly:
+- Week 10 Search & Filtering is next: text/location search, price/type/size filters, pagination.
+- Map discovery, reviews, gallery, and advanced comparison are later work, not Week 9 roadmap scope.

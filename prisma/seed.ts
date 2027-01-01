@@ -58,7 +58,10 @@ async function main() {
         slug: "demo-residency",
       },
     },
-    update: {},
+    update: {
+      status: "PUBLISHED",
+      expiresAt: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
+    },
     create: {
       organizationId: organization.id,
       title: "Demo Residency",
